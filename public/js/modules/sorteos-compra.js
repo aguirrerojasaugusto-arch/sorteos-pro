@@ -26,12 +26,7 @@ export async function comprarTickets(e) {
   const sorteoIdVal = document.getElementById('compra-sorteo-id').value;
   const cantidad = document.getElementById('inp-cantidad').value;
 
-  // ✅ Comprobante ya NO es obligatorio aquí (se sube opcionalmente en la pantalla de validación)
-
   try {
-    // ============================================================
-    // PASO 1: Crear pago pendiente → genera monto EXACTO (sin centavos aleatorios)
-    // ============================================================
     console.log('📤 Paso 1: creando pago pendiente...');
     const resPendiente = await fetch('/api/public/pago-pendiente', {
       method: 'POST',
@@ -55,12 +50,6 @@ export async function comprarTickets(e) {
     console.log('🎫 Pago pendiente creado:', data);
     const { token, monto_total, yape_numero, yape_titular, expira_en, cantidad_tickets } = data;
 
-    // ✅ PASO 2 ELIMINADO: Ya no subimos comprobante aquí.
-    // El comprobante ahora es opcional y se sube desde la pantalla de validación.
-
-    // ============================================================
-    // PASO 3: Mostrar pantalla de validación con monto EXACTO + campo de 3 dígitos
-    // ============================================================
     document.getElementById('form-compra').classList.add('hidden');
     document.getElementById('resultado-compra').classList.add('hidden');
     document.getElementById('validacion-pago').classList.remove('hidden');

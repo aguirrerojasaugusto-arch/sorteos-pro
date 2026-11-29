@@ -2,6 +2,9 @@ export function inicializarBusquedaDNI() {
   const dniInput = document.getElementById('inp-dni');
   if (!dniInput) return;
   
+  // Asegurarnos de que al inicio estén editables y limpios
+  setCamposClienteEditable(true);
+
   dniInput.addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
     const dni = e.target.value;
@@ -11,6 +14,12 @@ export function inicializarBusquedaDNI() {
       statusBadge.textContent = '';
       statusBadge.className = 'status-badge';
       setCamposClienteEditable(true);
+      
+      // Limpiar campos si se borra el DNI
+      document.getElementById('inp-nombres').value = '';
+      document.getElementById('inp-apellidos').value = '';
+      document.getElementById('inp-celular').value = '';
+      document.getElementById('inp-departamento').value = '';
       return;
     }
     
@@ -45,7 +54,10 @@ async function buscarClientePorDni(dni) {
         statusBadge.textContent = '✓ Registrado (falta Departamento)';
         statusBadge.className = 'status-badge nuevo';
         setCamposClienteEditable(false);
+        // Excepción: Si falta el departamento, lo dejamos habilitado para que lo elija
         selectDepto.disabled = false;
+        selectDepto.style.backgroundColor = '#fff';
+        selectDepto.style.cursor = 'pointer';
         selectDepto.focus();
       }
     } else {
@@ -61,8 +73,27 @@ async function buscarClientePorDni(dni) {
 }
 
 export function setCamposClienteEditable(esEditable) {
-  document.getElementById('inp-nombres').readOnly = !esEditable;
-  document.getElementById('inp-apellidos').readOnly = !esEditable;
-  document.getElementById('inp-celular').readOnly = !esEditable;
-  document.getElementById('inp-departamento').disabled = !esEditable;
+  const inputsText = ['inp-nombres', 'inp-apellidos', 'inp-celular'];
+  
+  inputsText.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.readOnly = !esEditable;
+      // ✅ Feedback visual para que se note que está bloqueado
+      el.style.backgroundColor = esEditable ? '#fff' : '#f0f0f0';
+      el.style.color = esEditable ? '#333' : '#666';
+      el.style.cursor = esEditable ? 'text' : 'not-allowed';
+      el.style.borderColor = esEditable ? '#ccc' : '#bbb';
+    }
+  });
+
+  const selectDepto = document.getElementById('inp-departamento');
+  if (selectDepto) {
+    selectDepto.disabled = !esEditable;
+    // ✅ Feedback visual para el select
+    selectDepto.style.backgroundColor = esEditable ? '#fff' : '#f0f0f0';
+    selectDepto.style.color = esEditable ? '#333' : '#666';
+    selectDepto.style.cursor = esEditable ? 'pointer' : 'not-allowed';
+    selectDepto.style.borderColor = esEditable ? '#ccc' : '#bbb';
+  }
 }

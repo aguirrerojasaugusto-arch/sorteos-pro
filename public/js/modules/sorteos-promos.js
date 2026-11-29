@@ -6,8 +6,6 @@ let trackVuelta = 0;
 let promosRaf = null;
 let promosPaused = false;
 let promosLastTs = null;
-
-// Respaldo por si PROMO_SPEED no está definido (30 px/s)
 const SPEED = PROMO_SPEED || 30;
 
 export function inicializarPromos(promos) {
@@ -35,7 +33,10 @@ export function inicializarPromos(promos) {
   viewport.onmouseenter = () => promosPaused = true;
   viewport.onmouseleave = () => promosPaused = false;
   
-  requestAnimationFrame(() => { ajustarPromos(); iniciarPromosLoop(); });
+  setTimeout(() => { 
+    ajustarPromos(); 
+    iniciarPromosLoop(); 
+  }, 300);
 }
 
 export function ajustarPromos() {
@@ -46,7 +47,7 @@ export function ajustarPromos() {
   const cards = track.querySelectorAll('.promo-card');
   if (!cards.length) return;
 
-  const visibles = PROMO_VISIBLE || 3; // Respaldo por si no está definido
+  const visibles = PROMO_VISIBLE || 3;
   const H = viewport.clientHeight;
   const gap = parseFloat(getComputedStyle(track).gap) || 12;
   const cardH = (H - (visibles - 1) * gap) / visibles;
@@ -94,7 +95,6 @@ export function scrollPromos(direction) {
   const cardH = cards[0].offsetHeight;
   const gap = parseFloat(getComputedStyle(track).gap) || 12;
 
-  // direction: -1 para subir, 1 para bajar
   trackOffset -= direction * (cardH + gap);
   
   while (trackOffset <= -trackVuelta) trackOffset += trackVuelta;

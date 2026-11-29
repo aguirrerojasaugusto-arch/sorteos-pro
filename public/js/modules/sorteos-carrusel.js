@@ -6,8 +6,6 @@ let sorteosVuelta = 0;
 let sorteosRaf = null;
 let sorteosPaused = false;
 let sorteosLastTs = null;
-
-// Si por alguna razón SORTEO_SPEED no está definido o es 0, le ponemos una velocidad por defecto (40 píxeles por segundo)
 const SPEED = SORTEO_SPEED || 40; 
 
 function htmlTarjetas(sorteos) {
@@ -61,7 +59,10 @@ export function renderizarTarjetas() {
 }
 
 export function iniciarAutoScrollLento() { 
-  iniciarCintaSorteos(); 
+  // ✅ RETRASO para dar tiempo a que el navegador calcule los tamaños
+  setTimeout(() => {
+    iniciarCintaSorteos(); 
+  }, 300);
 }
 
 export function construirCintaSorteos() {

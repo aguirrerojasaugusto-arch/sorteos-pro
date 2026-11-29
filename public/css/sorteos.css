@@ -25,7 +25,6 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
    CONTENEDOR PRINCIPAL
    ========================================= */
 .main-container { display: flex; max-width: 1200px; margin: 1rem auto 2rem; gap: 1.5rem; padding: 0 1rem; align-items: stretch; }
-
 .col-left { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; width: 100%; overflow: hidden; }
 
 /* Banners */
@@ -38,25 +37,34 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 /* =========================================
    CARRUSEL DE SORTEOS
    ========================================= */
-/* ✅ FIX CRÍTICO: overflow: hidden en lugar de auto */
+/* ✅ FIX: Posicionamiento estricto para que las flechas no se vayan al centro */
 .carrusel-sorteos-wrapper { 
-  width: 100%; max-width: 100%; overflow: hidden; position: relative; 
-  padding: 1rem 60px; min-height: 350px; 
+  width: 100%; 
+  max-width: 100%; 
+  overflow: hidden; 
+  position: relative !important; /* Obliga a anclar los botones aquí */
+  padding: 1rem 60px; 
+  min-height: 350px; 
 }
+
 .arrow-btn-sorteos { 
-  position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; 
+  position: absolute !important; 
+  top: 50% !important; 
+  transform: translateY(-50%) !important; 
+  width: 46px; height: 46px; 
   border-radius: 50%; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); 
   color: var(--tinka-green); font-size: 1.3rem; font-weight: 900; cursor: pointer; 
-  z-index: 20; display: flex; align-items: center; justify-content: center; 
+  z-index: 50 !important; /* Asegura que esté por encima de las tarjetas */
+  display: flex; align-items: center; justify-content: center; 
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transition: all 0.25s ease; padding: 0; line-height: 1; 
 }
 .arrow-btn-sorteos:hover { 
   background: var(--tinka-red); color: white; border-color: var(--tinka-red); 
-  transform: translateY(-50%) scale(1.08); box-shadow: 0 6px 18px rgba(211, 17, 69, 0.35); 
+  transform: translateY(-50%) scale(1.08) !important; box-shadow: 0 6px 18px rgba(211, 17, 69, 0.35); 
 }
-.arrow-btn-sorteos:active { transform: translateY(-50%) scale(0.96); }
-.arrow-btn-sorteos-left  { left: 8px; }
-.arrow-btn-sorteos-right { right: 8px; }
+.arrow-btn-sorteos:active { transform: translateY(-50%) scale(0.96) !important; }
+.arrow-btn-sorteos-left  { left: 8px !important; }
+.arrow-btn-sorteos-right { right: 8px !important; }
 @media (max-width: 700px) { .arrow-btn-sorteos { display: none; } }
 
 .grid-sorteos { display: flex; gap: 1.5rem; width: max-content; will-change: transform; min-height: 300px; }
@@ -89,9 +97,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .promo-card img { width: 100%; height: 100%; object-fit: contain; object-position: center; background-color: #ffffff; padding: 5px; display: block; }
 .promo-fecha { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(0, 0, 0, 0.6); color: white; padding: 0.3rem; text-align: center; font-size: 0.75rem; font-weight: bold; z-index: 2; }
 
-/* =========================================
-   MODAL DE COMPRA Y FORMULARIO (SIN CAMBIOS)
-   ========================================= */
+/* El resto de tus estilos de modales y formularios se mantienen intactos */
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; }
 .modal-content { background: white; width: 100%; max-width: 500px; padding: 2rem; border-radius: 12px; position: relative; max-height: 90vh; overflow-y: auto; }
 .btn-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; }
@@ -139,9 +145,6 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .success-box li:last-child { border-bottom: none; }
 .hidden { display: none !important; }
 
-/* =========================================
-   RESPONSIVE
-   ========================================= */
 @media (max-width: 900px) {
   .main-container { flex-direction: column; }
   .col-right { width: 100%; height: auto; }
