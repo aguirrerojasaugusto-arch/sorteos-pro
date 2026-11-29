@@ -7,6 +7,9 @@ let sorteosRaf = null;
 let sorteosPaused = false;
 let sorteosLastTs = null;
 
+// Si por alguna razón SORTEO_SPEED no está definido o es 0, le ponemos una velocidad por defecto (40 píxeles por segundo)
+const SPEED = SORTEO_SPEED || 40; 
+
 function htmlTarjetas(sorteos) {
   const ahora = Date.now();
   return sorteos.map(s => {
@@ -94,15 +97,18 @@ function iniciarCintaSorteos() {
   if (!wrapper || !track) return;
   if (sorteosRaf) cancelAnimationFrame(sorteosRaf);
   construirCintaSorteos();
+  
   wrapper.onmouseenter = () => sorteosPaused = true;
   wrapper.onmouseleave = () => sorteosPaused = false;
+  
   sorteosLastTs = null;
   const step = (ts) => {
     if (sorteosLastTs == null) sorteosLastTs = ts;
     const dt = (ts - sorteosLastTs) / 1000;
     sorteosLastTs = ts;
+    
     if (!sorteosPaused && sorteosVuelta > 0) {
-      sorteosOffset -= SORTEO_SPEED * dt;
+      sorteosOffset -= SPEED * dt;
       if (sorteosOffset <= -sorteosVuelta) sorteosOffset += sorteosVuelta;
       track.style.transform = `translateX(${sorteosOffset}px)`;
     }
@@ -117,9 +123,12 @@ export function scrollSorteos(direction) {
   if (!wrapper || !track || !sorteosVuelta) return;
   const card = track.querySelector('.card-sorteo');
   if (!card) return;
+  
   const gap = parseFloat(getComputedStyle(track).gap) || 24;
   sorteosOffset -= direction * (card.offsetWidth + gap);
+  
   while (sorteosOffset <= -sorteosVuelta) sorteosOffset += sorteosVuelta;
   while (sorteosOffset > 0) sorteosOffset -= sorteosVuelta;
+  
   track.style.transform = `translateX(${sorteosOffset}px)`;
 }

@@ -7,6 +7,9 @@ let promosRaf = null;
 let promosPaused = false;
 let promosLastTs = null;
 
+// Respaldo por si PROMO_SPEED no está definido (30 px/s)
+const SPEED = PROMO_SPEED || 30;
+
 export function inicializarPromos(promos) {
   const viewport = document.getElementById('promos-viewport');
   const track = document.getElementById('promos-track');
@@ -19,7 +22,7 @@ export function inicializarPromos(promos) {
   }
 
   let base = promosBase.slice();
-  while (base.length < PROMO_VISIBLE) base = base.concat(promosBase);
+  while (base.length < (PROMO_VISIBLE || 3)) base = base.concat(promosBase);
   const lista = base.concat(base);
 
   track.innerHTML = lista.map(p =>
@@ -31,10 +34,10 @@ export function inicializarPromos(promos) {
 
   viewport.onmouseenter = () => promosPaused = true;
   viewport.onmouseleave = () => promosPaused = false;
+  
   requestAnimationFrame(() => { ajustarPromos(); iniciarPromosLoop(); });
 }
 
-// ✅ EXPORT agregado (este era el bug)
 export function ajustarPromos() {
   const viewport = document.getElementById('promos-viewport');
   const track = document.getElementById('promos-track');
@@ -43,9 +46,10 @@ export function ajustarPromos() {
   const cards = track.querySelectorAll('.promo-card');
   if (!cards.length) return;
 
+  const visibles = PROMO_VISIBLE || 3; // Respaldo por si no está definido
   const H = viewport.clientHeight;
   const gap = parseFloat(getComputedStyle(track).gap) || 12;
-  const cardH = (H - (PROMO_VISIBLE - 1) * gap) / PROMO_VISIBLE;
+  const cardH = (H - (visibles - 1) * gap) / visibles;
 
   cards.forEach(c => { c.style.height = cardH + 'px'; });
 
@@ -69,7 +73,7 @@ function iniciarPromosLoop() {
     promosLastTs = ts;
 
     if (!promosPaused && trackVuelta > 0) {
-      trackOffset -= PROMO_SPEED * dt;
+      trackOffset -= SPEED * dt;
       if (trackOffset <= -trackVuelta) trackOffset += trackVuelta;
       const track = document.getElementById('promos-track');
       if (track) track.style.transform = `translateY(${trackOffset}px)`;
@@ -90,7 +94,9 @@ export function scrollPromos(direction) {
   const cardH = cards[0].offsetHeight;
   const gap = parseFloat(getComputedStyle(track).gap) || 12;
 
+  // direction: -1 para subir, 1 para bajar
   trackOffset -= direction * (cardH + gap);
+  
   while (trackOffset <= -trackVuelta) trackOffset += trackVuelta;
   while (trackOffset > 0) trackOffset -= trackVuelta;
 

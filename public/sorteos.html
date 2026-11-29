@@ -32,16 +32,20 @@
       </div>
     </div>
 
-    <!-- COLUMNA DERECHA: Promociones -->
+       <!-- COLUMNA DERECHA: Promociones -->
     <div class="col-right">
       <div class="promos-header">
         <h3>Promociones</h3>
+        <!-- Botones restaurados para las promos -->
+        <div class="arrow-buttons">
+          <button onclick="scrollPromos(-1)" title="Subir">⬆</button>
+          <button onclick="scrollPromos(1)" title="Bajar">⬇</button>
+        </div>
       </div>
       <div class="promos-viewport" id="promos-viewport">
         <div class="promos-track" id="promos-track"></div>
       </div>
     </div>
-  </main>
 
   <!-- MODAL DE COMPRA -->
   <div id="modal-compra" class="modal-overlay hidden">

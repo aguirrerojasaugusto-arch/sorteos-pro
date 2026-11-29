@@ -26,7 +26,6 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
    ========================================= */
 .main-container { display: flex; max-width: 1200px; margin: 1rem auto 2rem; gap: 1.5rem; padding: 0 1rem; align-items: stretch; }
 
-/* ✅ ARREGLO: overflow hidden para que no empuje las promociones */
 .col-left { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; width: 100%; overflow: hidden; }
 
 /* Banners */
@@ -39,22 +38,33 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 /* =========================================
    CARRUSEL DE SORTEOS
    ========================================= */
-/* ✅ ARREGLO: max-width: 100% para que no se salga */
+/* ✅ FIX CRÍTICO: overflow: hidden en lugar de auto */
 .carrusel-sorteos-wrapper { 
-  width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; position: relative; 
-  padding: 1rem 60px; scrollbar-width: none; -ms-overflow-style: none; 
-  min-height: 350px; scroll-behavior: smooth;
+  width: 100%; max-width: 100%; overflow: hidden; position: relative; 
+  padding: 1rem 60px; min-height: 350px; 
 }
-.carrusel-sorteos-wrapper::-webkit-scrollbar { display: none; }
-.arrow-btn-sorteos { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); color: var(--tinka-green); font-size: 1.3rem; font-weight: 900; cursor: pointer; z-index: 20; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transition: all 0.25s ease; padding: 0; line-height: 1; }
-.arrow-btn-sorteos:hover { background: var(--tinka-red); color: white; border-color: var(--tinka-red); transform: translateY(-50%) scale(1.08); box-shadow: 0 6px 18px rgba(211, 17, 69, 0.35); }
+.arrow-btn-sorteos { 
+  position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; 
+  border-radius: 50%; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); 
+  color: var(--tinka-green); font-size: 1.3rem; font-weight: 900; cursor: pointer; 
+  z-index: 20; display: flex; align-items: center; justify-content: center; 
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transition: all 0.25s ease; padding: 0; line-height: 1; 
+}
+.arrow-btn-sorteos:hover { 
+  background: var(--tinka-red); color: white; border-color: var(--tinka-red); 
+  transform: translateY(-50%) scale(1.08); box-shadow: 0 6px 18px rgba(211, 17, 69, 0.35); 
+}
 .arrow-btn-sorteos:active { transform: translateY(-50%) scale(0.96); }
 .arrow-btn-sorteos-left  { left: 8px; }
 .arrow-btn-sorteos-right { right: 8px; }
 @media (max-width: 700px) { .arrow-btn-sorteos { display: none; } }
 
 .grid-sorteos { display: flex; gap: 1.5rem; width: max-content; will-change: transform; min-height: 300px; }
-.card-sorteo { width: calc(50vw - 3rem); max-width: 400px; min-width: 280px; flex: 0 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; border: 2px solid #e0e0e0; }
+.card-sorteo { 
+  width: calc(50vw - 3rem); max-width: 400px; min-width: 280px; flex: 0 0 auto; 
+  background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+  transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; border: 2px solid #e0e0e0; 
+}
 .card-sorteo:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); border-color: var(--tinka-green); }
 .card-img { width: 100%; height: 160px; object-fit: cover; background: #ddd; }
 .card-content { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
@@ -71,7 +81,8 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .col-right { width: 320px; flex-shrink: 0; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
 .promos-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #eee; flex-shrink: 0; }
 .promos-header h3 { font-size: 1rem; color: var(--tinka-green); }
-.arrow-buttons button { background: var(--tinka-yellow); border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; margin-left: 0.5rem; }
+.arrow-buttons button { background: var(--tinka-yellow); border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; margin-left: 0.5rem; transition: background 0.2s; }
+.arrow-buttons button:hover { background: #e5c900; }
 .promos-viewport { flex: 1; position: relative; overflow: hidden; min-height: 0; }
 .promos-track { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; gap: 0.8rem; will-change: transform; }
 .promo-card { flex: 0 0 auto; position: relative; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); background: white; border: 1px solid #eee; }
@@ -79,50 +90,32 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .promo-fecha { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(0, 0, 0, 0.6); color: white; padding: 0.3rem; text-align: center; font-size: 0.75rem; font-weight: bold; z-index: 2; }
 
 /* =========================================
-   MODAL DE COMPRA Y FORMULARIO
+   MODAL DE COMPRA Y FORMULARIO (SIN CAMBIOS)
    ========================================= */
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; }
 .modal-content { background: white; width: 100%; max-width: 500px; padding: 2rem; border-radius: 12px; position: relative; max-height: 90vh; overflow-y: auto; }
 .btn-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; }
 .modal-content h2 { color: var(--tinka-green); margin-bottom: 1.5rem; text-align: center; }
-
-/* Instrucciones de pago */
-.instrucciones-pago {
-  background: #e3f2fd; border-left: 4px solid #2196f3; padding: 12px 15px;
-  border-radius: 4px; font-size: 0.9rem; color: #0d47a1; margin-bottom: 15px;
-}
-
-/* Inputs del Formulario */
+.instrucciones-pago { background: #e3f2fd; border-left: 4px solid #2196f3; padding: 12px 15px; border-radius: 4px; font-size: 0.9rem; color: #0d47a1; margin-bottom: 15px; }
 #form-compra { display: flex; flex-direction: column; gap: 15px; }
 .form-row { display: flex; gap: 1rem; }
 .form-group { flex: 1; }
 .form-group label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; color: #555; }
-.form-group input, .form-group select {
-  width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px;
-  font-size: 1rem; transition: border-color 0.2s; outline: none;
-}
+.form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; transition: border-color 0.2s; outline: none; }
 .form-group input:focus, .form-group select:focus { border-color: var(--tinka-green); }
 .status-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; margin-left: 6px; font-weight: 600; display: inline-block; }
 .status-badge.buscando { background: #fff3cd; color: #856404; }
 .status-badge.encontrado { background: #d4edda; color: #155724; }
 .status-badge.nuevo { background: #cce5ff; color: #004085; }
-
-/* Controles de cantidad (+ / -) */
 .cantidad-control { display: flex; align-items: center; gap: 15px; background: #f8f9fa; padding: 5px; border-radius: 8px; border: 1px solid #ccc; }
 .cantidad-control input { text-align: center; border: none !important; background: transparent !important; font-weight: bold; font-size: 1.2rem; padding: 0 !important; width: 50px; }
 .btn-cantidad { width: 36px; height: 36px; border-radius: 6px; border: none; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 1.2rem; font-weight: bold; cursor: pointer; color: var(--tinka-green); transition: all 0.2s; }
 .btn-cantidad:hover { background: var(--tinka-green); color: white; }
-
-/* Total y Botón Confirmar */
 .total-pagar { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; font-weight: bold; padding: 15px; background: #fff9e6; border-radius: 8px; border: 1px solid var(--tinka-yellow); margin-top: 10px; }
 .total-monto { font-size: 1.5rem; color: var(--tinka-red); }
 .btn-confirmar { width: 100%; background: var(--tinka-red); color: white; border: none; padding: 15px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: background 0.3s; }
 .btn-confirmar:hover { background: #b00e3a; }
 .btn-confirmar:disabled { background: #999; cursor: not-allowed; }
-
-/* =========================================
-   PANTALLA DE VALIDACIÓN (YAPE / POLLING)
-   ========================================= */
 .validacion-pago { text-align: center; margin-top: 15px; }
 .validacion-titulo { color: var(--tinka-green); margin-bottom: 10px; font-size: 1.4rem; }
 .validacion-monto { background: #fff9e6; border: 2px dashed var(--tinka-yellow); padding: 15px; border-radius: 12px; font-size: 1.1rem; margin: 15px 0; color: var(--tinka-text); }
@@ -136,16 +129,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .comprobante-status { font-size: 0.85rem; margin-top: 5px; font-weight: bold; }
 .validacion-tiempo { font-size: 1.1rem; font-weight: bold; color: var(--tinka-red); margin-bottom: 10px; }
 .validacion-estado { font-size: 1rem; font-weight: bold; color: #2196f3; animation: pulse 1.5s infinite; }
-
-@keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.6; }
-  100% { opacity: 1; }
-}
-
-/* =========================================
-   PANTALLA DE ÉXITO
-   ========================================= */
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
 .resultado-compra { text-align: center; padding: 20px; }
 .success-title { color: var(--tinka-green); font-size: 2rem; margin-bottom: 10px; }
 .success-box { background: #f0fdf4; border: 2px solid var(--tinka-green); padding: 15px; border-radius: 8px; margin: 15px 0; text-align: left; }
@@ -153,7 +137,6 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .success-box ul { list-style: none; padding: 0; }
 .success-box li { font-size: 1.1rem; padding: 5px 0; border-bottom: 1px dashed #ccc; font-weight: bold; color: var(--tinka-text); }
 .success-box li:last-child { border-bottom: none; }
-
 .hidden { display: none !important; }
 
 /* =========================================
