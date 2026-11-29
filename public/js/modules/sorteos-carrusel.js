@@ -6,7 +6,7 @@ let sorteosVuelta = 0;
 let sorteosRaf = null;
 let sorteosPaused = false;
 let sorteosLastTs = null;
-const SPEED = 50; // Velocidad fija de 50 píxeles por segundo
+const SPEED = 50; 
 
 function htmlTarjetas(sorteos) {
   const ahora = Date.now();
@@ -59,7 +59,6 @@ export function renderizarTarjetas() {
 }
 
 export function iniciarAutoScrollLento() { 
-  // Esperamos medio segundo para que el navegador calcule los anchos de las imágenes
   setTimeout(() => {
     iniciarCintaSorteos(); 
   }, 500);
@@ -82,7 +81,6 @@ export function construirCintaSorteos() {
   track.innerHTML = unidadHTML;
   let unidadW = track.scrollWidth;
   
-  // Duplicamos las tarjetas hasta que llenen la pantalla
   let guard = 0;
   while (unidadW < viewportW + gap && guard < 12) {
     unidadHTML += baseHTML;
@@ -91,7 +89,6 @@ export function construirCintaSorteos() {
     guard++;
   }
   
-  // Duplicamos todo el set para que el scroll infinito no tenga cortes
   track.innerHTML = unidadHTML + unidadHTML;
   sorteosVuelta = unidadW + gap;
   
@@ -129,9 +126,8 @@ function iniciarCintaSorteos() {
 }
 
 export function scrollSorteos(direction) {
-  const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
   const track = document.getElementById('grid-sorteos');
-  if (!wrapper || !track || !sorteosVuelta) return;
+  if (!track || !sorteosVuelta) return;
   
   const card = track.querySelector('.card-sorteo');
   if (!card) return;

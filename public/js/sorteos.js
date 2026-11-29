@@ -7,6 +7,14 @@ const state = {
   pollInterval: null
 };
 
+// Variables para la animación del carrusel
+let sorteosOffset = 0;
+let sorteosVuelta = 0;
+let sorteosRaf = null;
+let sorteosPaused = false;
+let sorteosLastTs = null;
+const SPEED = 50; 
+
 // 1. Cargar Datos del Backend
 async function cargarDatos() {
   try {
@@ -15,22 +23,19 @@ async function cargarDatos() {
     state.sorteos = data.sorteos || [];
     state.config = data.config || {};
 
-    // Renderizar Banner (Con imagen por defecto si falla)
+    // Renderizar Banner
     const bannerCont = document.getElementById('banner-rotativo');
     if (bannerCont) {
       if (data.banners && data.banners.length > 0) {
-        // ✅ ARREGLO: Agregado class="active"
         bannerCont.innerHTML = `<img src="${data.banners[0].url_imagen}" class="active" style="width:100%; height:100%; object-fit:contain;">`;
       } else if (state.sorteos.length > 0 && state.sorteos[0].imagen) {
-        // Si no hay banners, usar la imagen del primer sorteo
-        // ✅ ARREGLO: Agregado class="active"
         bannerCont.innerHTML = `<img src="${state.sorteos[0].imagen}" class="active" style="width:100%; height:100%; object-fit:contain;">`;
       } else {
         bannerCont.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;">Sin banners disponibles</div>`;
       }
     }
 
-    // Renderizar Promos Laterales (Simplificado)
+    // Renderizar Promos Laterales
     const promosTrack = document.getElementById('promos-track');
     if (promosTrack && data.promos_laterales) {
       promosTrack.innerHTML = data.promos_laterales.map(p => `
@@ -69,9 +74,62 @@ function renderizarTarjetas() {
     `;
     grid.appendChild(card);
   });
+
+  // ✅ IMPORTANTE: Iniciar el auto-scroll después de pintar las tarjetas
+  setTimeout(iniciarAutoScrollLento, 500);
 }
 
-// 3. Abrir Modal (Botón Participar)
+// 3. Motor de Animación del Carrusel (NUEVO)
+function iniciarAutoScrollLento() {
+  const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
+  const track = document.getElementById('grid-sorteos');
+  if (!wrapper || !track || !state.sorteos.length) return;
+
+  const baseCards = Array.from(track.children);
+  if (baseCards.length === 0) return;
+
+  const gap = parseFloat(getComputedStyle(track).gap) || 24;
+  const viewportW = wrapper.clientWidth;
+  let unidadW = track.scrollWidth;
+
+  // Duplicar tarjetas para llenar la pantalla
+  let guard = 0;
+  while (unidadW < viewportW + gap && guard < 10) {
+    baseCards.forEach(card => track.appendChild(card.cloneNode(true)));
+    unidadW = track.scrollWidth;
+    guard++;
+  }
+
+  // Duplicar todo para el efecto infinito
+  const allCards = Array.from(track.children);
+  allCards.forEach(card => track.appendChild(card.cloneNode(true)));
+
+  sorteosVuelta = unidadW + gap;
+  sorteosOffset = 0;
+  track.style.transform = `translateX(0px)`;
+
+  // Iniciar bucle
+  if (sorteosRaf) cancelAnimationFrame(sorteosRaf);
+  wrapper.onmouseenter = () => sorteosPaused = true;
+  wrapper.onmouseleave = () => sorteosPaused = false;
+  sorteosLastTs = null;
+
+  const step = (ts) => {
+    if (sorteosLastTs == null) sorteosLastTs = ts;
+    const dt = (ts - sorteosLastTs) / 1000;
+    sorteosLastTs = ts;
+
+    if (!sorteosPaused && sorteosVuelta > 0) {
+      sorteosOffset -= SPEED * dt;
+      if (sorteosOffset <= -sorteosVuelta) sorteosOffset += sorteosVuelta;
+      track.style.transform = `translateX(${sorteosOffset}px)`;
+    }
+    sorteosRaf = requestAnimationFrame(step);
+  };
+  sorteosRaf = requestAnimationFrame(step);
+}
+
+// 4. Abrir Modal (Botón Participar)
 window.abrirModal = function(id) {
   state.sorteoActual = state.sorteos.find(s => s.id === id);
   if (!state.sorteoActual) return;
@@ -81,11 +139,9 @@ window.abrirModal = function(id) {
   document.getElementById('inp-cantidad').value = 1;
   actualizarTotal();
 
-  // Llenar los datos de Yape en las instrucciones
   document.getElementById('pago-numero').textContent = state.config?.yape_numero || '993 897 647';
   document.getElementById('pago-nombre').textContent = state.config?.yape_titular || 'Artesanía Mariposita';
 
-  // Limpiar form
   document.getElementById('inp-dni').value = '';
   document.getElementById('inp-celular').value = '';
   document.getElementById('inp-nombres').value = '';
@@ -93,12 +149,10 @@ window.abrirModal = function(id) {
   document.getElementById('dni-status').textContent = '';
   document.getElementById('dni-status').className = 'status-badge';
   
-  // Reset UI
   document.getElementById('form-compra').classList.remove('hidden');
   document.getElementById('validacion-pago').classList.add('hidden');
   document.getElementById('resultado-compra').classList.add('hidden');
   
-  // Limpiar campos de validación (código 3d y mensajes)
   const msgCodigo = document.getElementById('msg-codigo');
   if (msgCodigo) msgCodigo.textContent = '';
   const inpCodigo = document.getElementById('inp-codigo-3d');
@@ -114,7 +168,7 @@ window.cerrarModalCompra = function() {
   if (state.pollInterval) clearInterval(state.pollInterval);
 };
 
-// 4. Controles de cantidad
+// 5. Controles de cantidad
 document.getElementById('btn-menos')?.addEventListener('click', () => {
   const inp = document.getElementById('inp-cantidad');
   if (inp.value > 1) { inp.value--; actualizarTotal(); }
@@ -131,7 +185,7 @@ function actualizarTotal() {
   document.getElementById('total-amount').textContent = total;
 }
 
-// 5. Autocompletado por DNI
+// 6. Autocompletado por DNI
 let dniTimer;
 document.getElementById('inp-dni')?.addEventListener('input', (e) => {
   const dni = e.target.value.trim();
@@ -168,7 +222,7 @@ document.getElementById('inp-dni')?.addEventListener('input', (e) => {
   }, 500);
 });
 
-// 6. Submit Form (Crear Pago Pendiente)
+// 7. Submit Form (Crear Pago Pendiente)
 document.getElementById('form-compra')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.querySelector('.btn-confirmar');
@@ -196,11 +250,9 @@ document.getElementById('form-compra')?.addEventListener('submit', async (e) => 
 
     state.pagoToken = data.token;
     
-    // Pasar a la pantalla de validación
     document.getElementById('form-compra').classList.add('hidden');
     document.getElementById('validacion-pago').classList.remove('hidden');
     
-    // Pintar los datos mágicos (monto exacto)
     document.getElementById('val-total').textContent = data.monto_total.toFixed(2);
     document.getElementById('val-numero').textContent = data.yape_numero;
     document.getElementById('val-nombre').textContent = data.yape_titular;
@@ -214,7 +266,7 @@ document.getElementById('form-compra')?.addEventListener('submit', async (e) => 
   }
 });
 
-// 7. Polling y Temporizador (Cada 3 segundos)
+// 8. Polling y Temporizador
 function iniciarPolling(expiraEn) {
   const tiempoEl = document.getElementById('val-tiempo');
   const estadoEl = document.getElementById('val-estado');
@@ -236,7 +288,6 @@ function iniciarPolling(expiraEn) {
       return;
     }
 
-    // Si pasan 30 segundos, habilitar respaldo manual (Subir captura)
     if (Date.now() - inicioTs > 30000 && !isManualEnabled) {
       isManualEnabled = true;
       estadoEl.innerHTML = '⚠️ El SMS está tardando. Sube tu captura para validación manual.';
@@ -244,7 +295,6 @@ function iniciarPolling(expiraEn) {
       document.getElementById('comprobante-opcional').style.display = 'block';
     }
 
-    // Consultar al backend
     try {
       const res = await fetch(`/api/public/pago-pendiente/${state.pagoToken}/status`);
       const data = await res.json();
@@ -257,7 +307,6 @@ function iniciarPolling(expiraEn) {
       } else if (estadoUpper === 'REVISION_MANUAL') {
         estadoEl.innerHTML = '🔍 El administrador está revisando tu captura. Espera un momento...';
         estadoEl.style.color = '#2196f3';
-        // Ocultar el input de subir para que no suba otra vez
         document.getElementById('comprobante-opcional').style.display = 'none'; 
       }
     } catch (err) {
@@ -266,7 +315,7 @@ function iniciarPolling(expiraEn) {
   }, 3000);
 }
 
-// 8. Subir Comprobante (Opcional)
+// 9. Subir Comprobante
 document.getElementById('btn-subir-comprobante')?.addEventListener('click', async () => {
   const fileInput = document.getElementById('inp-comprobante-validacion');
   const statusEl = document.getElementById('comprobante-status');
@@ -289,7 +338,6 @@ document.getElementById('btn-subir-comprobante')?.addEventListener('click', asyn
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     
-    // ✅ Detenemos el polling y mostramos la pantalla de revisión manual
     if (state.pollInterval) clearInterval(state.pollInterval);
     mostrarPantallaRevisionManual();
     
@@ -299,7 +347,7 @@ document.getElementById('btn-subir-comprobante')?.addEventListener('click', asyn
   }
 });
 
-// 8.5 Validación Manual por Código de 3 Dígitos
+// 10. Validación Manual por Código de 3 Dígitos
 document.getElementById('btn-validar-codigo')?.addEventListener('click', async () => {
   const input = document.getElementById('inp-codigo-3d');
   const btn = document.getElementById('btn-validar-codigo');
@@ -346,7 +394,7 @@ document.getElementById('btn-validar-codigo')?.addEventListener('click', async (
   }
 });
 
-// 9. Pantalla Verde de Éxito (Validación Automática)
+// 11. Pantallas de Éxito y Revisión
 function mostrarExito(tickets) {
   document.getElementById('validacion-pago').classList.add('hidden');
   const resDiv = document.getElementById('resultado-compra');
@@ -367,7 +415,6 @@ function mostrarExito(tickets) {
   `;
 }
 
-// ✅ Pantalla para cuando el pago queda en revisión manual (sin esperar 2 horas)
 function mostrarPantallaRevisionManual() {
   document.getElementById('validacion-pago').classList.add('hidden');
   const resDiv = document.getElementById('resultado-compra');
@@ -389,10 +436,21 @@ function mostrarPantallaRevisionManual() {
   `;
 }
 
-// 10. Mover las flechas del carrusel
-window.scrollSorteos = function(dir) {
-  const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
-  if (wrapper) wrapper.scrollBy({ left: dir * 300, behavior: 'smooth' });
+// 12. Mover las flechas del carrusel (CORREGIDO)
+window.scrollSorteos = function(direction) {
+  const track = document.getElementById('grid-sorteos');
+  if (!track || !sorteosVuelta) return;
+
+  const card = track.querySelector('.card-sorteo');
+  if (!card) return;
+
+  const gap = parseFloat(getComputedStyle(track).gap) || 24;
+  sorteosOffset -= direction * (card.offsetWidth + gap);
+
+  while (sorteosOffset <= -sorteosVuelta) sorteosOffset += sorteosVuelta;
+  while (sorteosOffset > 0) sorteosOffset -= sorteosVuelta;
+
+  track.style.transform = `translateX(${sorteosOffset}px)`;
 };
 
 // Iniciar todo
