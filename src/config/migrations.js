@@ -13,7 +13,8 @@ export async function runMigrations() {
     `CREATE TABLE IF NOT EXISTS promos_laterales (id INTEGER PRIMARY KEY AUTOINCREMENT, url_imagen TEXT NOT NULL, fecha TEXT NOT NULL DEFAULT '')`,
     `CREATE TABLE IF NOT EXISTS comprobantes ( id INTEGER PRIMARY KEY AUTOINCREMENT, comprobante_hash TEXT NOT NULL, usuario_id INTEGER, cliente_dni TEXT, monto_total REAL NOT NULL DEFAULT 0, creado_en DATETIME DEFAULT CURRENT_TIMESTAMP )`,
     `CREATE TABLE IF NOT EXISTS yape_webhook_logs ( id INTEGER PRIMARY KEY AUTOINCREMENT, monto_recibido REAL NOT NULL, sms_body TEXT, ticket_id INTEGER, estado TEXT DEFAULT 'pendiente', creado_en DATETIME DEFAULT CURRENT_TIMESTAMP )`,
-    // ✅ NUEVO: Tabla para pagos pendientes (flujo Yape con código 3 dígitos)
+    
+    // ✅ Tabla para pagos pendientes (flujo Yape con código 3 dígitos)
     `CREATE TABLE IF NOT EXISTS pagos_pendientes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       token TEXT UNIQUE NOT NULL,
@@ -47,7 +48,8 @@ export async function runMigrations() {
       creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY(sorteo_id) REFERENCES sorteos(id)
     )`,
-    // ✅ NUEVO: Tabla para notificaciones SMS recibidas
+    
+    // ✅ Tabla para notificaciones SMS recibidas
     `CREATE TABLE IF NOT EXISTS pagos_recibidos (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       monto REAL NOT NULL,
@@ -58,7 +60,8 @@ export async function runMigrations() {
       pago_pendiente_id INTEGER,
       recibido_en DATETIME DEFAULT CURRENT_TIMESTAMP
     )`,
-    // ✅ NUEVO: Tabla de conciliaciones
+    
+    // ✅ Tabla de conciliaciones
     `CREATE TABLE IF NOT EXISTS conciliaciones (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       pago_recibido_id INTEGER,
@@ -107,7 +110,22 @@ export async function runMigrations() {
       `ALTER TABLE tickets ADD COLUMN estado_pago TEXT DEFAULT 'pendiente'`,
       `ALTER TABLE tickets ADD COLUMN captura_yape_url TEXT`,
       `ALTER TABLE tickets ADD COLUMN sms_codigo_operacion TEXT`,
-      `ALTER TABLE tickets ADD COLUMN webhook_recibido_at DATETIME`
+      `ALTER TABLE tickets ADD COLUMN webhook_recibido_at DATETIME`,
+      
+      // ✅ ESTAS SON LAS COLUMNAS QUE FALTABAN (Para arreglar el error de subir captura)
+      `ALTER TABLE pagos_pendientes ADD COLUMN estado_verificacion TEXT`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN codigo_cliente_3d TEXT`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN intentos_codigo INTEGER DEFAULT 0`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN comprobante_url TEXT`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN captura_url TEXT`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN sms_texto TEXT`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN sms_monto REAL`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN sms_codigo_operacion TEXT`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN tickets_generados_json TEXT`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN validado_en DATETIME`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN aprobado_por TEXT`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN aprobado_en DATETIME`,
+      `ALTER TABLE pagos_pendientes ADD COLUMN motivo_rechazo TEXT`
     ];
 
     for (const sql of alterQueries) {

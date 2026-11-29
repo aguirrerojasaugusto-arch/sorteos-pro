@@ -14,28 +14,22 @@
     <h1 class="site-title">Juega y Gana</h1>
   </header>
 
-    <main class="main-container">
-    
+  <main class="main-container">
     <!-- COLUMNA IZQUIERDA: Banner y Sorteos -->
     <div class="col-left">
-      
-      <!-- Contenedor del Banner (AQUÍ SE SOLUCIONA EL ERROR DEL BANNER) -->
+      <!-- Contenedor del Banner -->
       <div class="banner-container">
         <div class="banner-rotativo" id="banner-rotativo"></div>
       </div>
 
       <h2 class="section-title">Sorteos Disponibles</h2>
       
-      <!-- Contenedor de Sorteos (AQUÍ SE SOLUCIONA EL ERROR DE LAS TARJETAS) -->
+      <!-- Contenedor de Sorteos -->
       <div class="carrusel-sorteos-wrapper">
         <button class="arrow-btn-sorteos arrow-btn-sorteos-left" onclick="scrollSorteos(-1)">&#10094;</button>
-        
-        <!-- ESTA ES LA CLASE EXACTA QUE BUSCA EL JS -->
         <div class="grid-sorteos" id="grid-sorteos"></div>
-        
         <button class="arrow-btn-sorteos arrow-btn-sorteos-right" onclick="scrollSorteos(1)">&#10095;</button>
       </div>
-
     </div>
 
     <!-- COLUMNA DERECHA: Promociones -->
@@ -44,12 +38,11 @@
         <h3>Promociones</h3>
       </div>
       <div class="promos-viewport" id="promos-viewport">
-        <!-- Clase exacta para que el JS pinte las promos -->
         <div class="promos-track" id="promos-track"></div>
       </div>
     </div>
-
   </main>
+
   <!-- MODAL DE COMPRA -->
   <div id="modal-compra" class="modal-overlay hidden">
     <div class="modal-content">
@@ -111,8 +104,6 @@
           </div>
         </div>
 
-        <!-- ✅ COMPROBANTE ELIMINADO DE AQUÍ -->
-
         <div class="total-pagar">
           <span>Total a Pagar:</span>
           <span class="total-monto">S/ <span id="total-amount">0.00</span></span>
@@ -121,8 +112,17 @@
         <button type="submit" class="btn-confirmar">Confirmar Compra</button>
       </form>
 
-      <!-- PANTALLA DE VALIDACIÓN DE PAGO -->
-     <!-- ✅ NUEVO: Campo para código de seguridad -->
+      <!-- PANTALLA DE VALIDACIÓN DE PAGO (Oculta al inicio) -->
+      <div id="validacion-pago" class="validacion-pago hidden">
+        <h3 class="validacion-titulo">⏳ Validando tu pago...</h3>
+        
+        <p class="validacion-monto">
+          Transfiere exactamente <strong>S/ <span id="val-total">0.00</span></strong>
+          <br />al Yape <strong id="val-numero">993 897 647</strong>
+          <br />(<span id="val-nombre">Artesanía Mariposita</span>)
+        </p>
+
+        <!-- ✅ NUEVO: Campo para código de seguridad (AHORA DENTRO DE LA VALIDACIÓN) -->
         <div style="background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin-bottom: 15px; text-align: center;">
           <p style="font-size: 14px; margin-bottom: 10px; font-weight: bold; color: #333;">
             🔑 Ingresa los últimos 3 dígitos de tu constancia Yape:
@@ -133,13 +133,6 @@
           </div>
           <p id="msg-codigo" style="font-size: 13px; margin-top: 10px; font-weight: bold; min-height: 18px;"></p>
         </div>
-      <div id="validacion-pago" class="validacion-pago hidden">
-        <h3 class="validacion-titulo">⏳ Validando tu pago...</h3>
-        <p class="validacion-monto">
-          Transfiere exactamente <strong>S/ <span id="val-total">0.00</span></strong>
-          <br />al Yape <strong id="val-numero">993 897 647</strong>
-          <br />(<span id="val-nombre">Artesanía Mariposita</span>)
-        </p>
 
         <div class="validacion-instrucciones">
           <p>⚠️ <strong>IMPORTANTE:</strong></p>
@@ -155,7 +148,7 @@
           No cierres esta ventana.
         </p>
 
-                <!-- ✅ Comprobante OPCIONAL (solo control interno) -->
+        <!-- Comprobante OPCIONAL (solo control interno) -->
         <div class="comprobante-opcional" id="comprobante-opcional" style="display: none;">
           <p style="font-size:13px;">📸 <strong>Respaldo Manual:</strong> Sube tu captura si el SMS no llega</p>
           <input type="file" id="inp-comprobante-validacion" accept="image/*" />
