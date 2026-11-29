@@ -7,13 +7,24 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
-
 body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 100vh; }
 
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background: var(--tinka-yellow); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-.brand { font-size: 1.5rem; font-weight: 900; color: var(--tinka-green); }
-.btn-back { text-decoration: none; color: var(--tinka-text); font-weight: bold; background: white; padding: 0.5rem 1rem; border-radius: 20px; }
-.main-container { display: flex; max-width: 1200px; margin: 2rem auto; gap: 1.5rem; padding: 0 1rem; align-items: stretch; }
+/* =========================================
+   ✅ HEADER Y BOTÓN DE VOLVER
+   ========================================= */
+.site-header { padding: 20px 20px 0 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.btn-volver {
+  display: inline-block; text-decoration: none; color: var(--tinka-green);
+  font-weight: bold; background: white; padding: 8px 16px; border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s; font-size: 0.9rem;
+}
+.btn-volver:hover { background: var(--tinka-green); color: white; }
+.site-title { color: var(--tinka-green); font-size: 1.8rem; margin-bottom: 10px; }
+
+/* =========================================
+   CONTENEDOR PRINCIPAL
+   ========================================= */
+.main-container { display: flex; max-width: 1200px; margin: 1rem auto 2rem; gap: 1.5rem; padding: 0 1rem; align-items: stretch; }
 .col-left { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
 
 /* Banners */
@@ -21,21 +32,15 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .banner-rotativo { width: 100%; height: 100%; position: relative; }
 .banner-rotativo img { position: absolute; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.8s ease-in-out; }
 .banner-rotativo img.active { opacity: 1; }
-
 .section-title { font-size: 1.2rem; color: var(--tinka-green); border-left: 4px solid var(--tinka-red); padding-left: 10px; margin-top: 1rem; }
 
-/* Carrusel de Sorteos */
-/* ✅ BLOQUE CORREGIDO ✅ */
+/* =========================================
+   CARRUSEL DE SORTEOS
+   ========================================= */
 .carrusel-sorteos-wrapper { 
-  width: 100%; 
-  overflow-x: auto; /* ✅ Cambiado para permitir el scroll que usa el JS */
-  overflow-y: hidden;
-  position: relative; 
-  padding: 1rem 60px; /* ✅ 60px a los lados: las flechas flotan aquí y no pisan las tarjetas */
-  scrollbar-width: none; 
-  -ms-overflow-style: none; 
-  min-height: 350px; 
-  scroll-behavior: smooth;
+  width: 100%; overflow-x: auto; overflow-y: hidden; position: relative; 
+  padding: 1rem 60px; scrollbar-width: none; -ms-overflow-style: none; 
+  min-height: 350px; scroll-behavior: smooth;
 }
 .carrusel-sorteos-wrapper::-webkit-scrollbar { display: none; }
 .arrow-btn-sorteos { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); color: var(--tinka-green); font-size: 1.3rem; font-weight: 900; cursor: pointer; z-index: 20; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transition: all 0.25s ease; padding: 0; line-height: 1; }
@@ -45,7 +50,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .arrow-btn-sorteos-right { right: 8px; }
 @media (max-width: 700px) { .arrow-btn-sorteos { display: none; } }
 
-.grid-sorteos { display: flex; gap: 1.5rem; width: max-content; will-change: transform; min-height: 300px; /* Añadido por seguridad */ }
+.grid-sorteos { display: flex; gap: 1.5rem; width: max-content; will-change: transform; min-height: 300px; }
 .card-sorteo { width: calc(50vw - 3rem); max-width: 400px; min-width: 280px; flex: 0 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; border: 2px solid #e0e0e0; }
 .card-sorteo:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); border-color: var(--tinka-green); }
 .card-img { width: 100%; height: 160px; object-fit: cover; background: #ddd; }
@@ -57,7 +62,9 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .btn-participar:hover { background: #b00e3a; }
 .btn-participar:disabled { background: #999; cursor: not-allowed; }
 
-/* Promociones (Columna Derecha) */
+/* =========================================
+   PROMOCIONES (COLUMNA DERECHA)
+   ========================================= */
 .col-right { width: 320px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
 .promos-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #eee; flex-shrink: 0; }
 .promos-header h3 { font-size: 1rem; color: var(--tinka-green); }
@@ -68,62 +75,94 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .promo-card img { width: 100%; height: 100%; object-fit: contain; object-position: center; background-color: #ffffff; padding: 5px; display: block; }
 .promo-fecha { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(0, 0, 0, 0.6); color: white; padding: 0.3rem; text-align: center; font-size: 0.75rem; font-weight: bold; z-index: 2; }
 
-/* Modales y Botones */
+/* =========================================
+   MODAL DE COMPRA Y FORMULARIO
+   ========================================= */
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; }
 .modal-content { background: white; width: 100%; max-width: 500px; padding: 2rem; border-radius: 12px; position: relative; max-height: 90vh; overflow-y: auto; }
 .btn-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; }
 .modal-content h2 { color: var(--tinka-green); margin-bottom: 1.5rem; text-align: center; }
+
+/* Instrucciones de pago */
+.instrucciones-pago {
+  background: #e3f2fd; border-left: 4px solid #2196f3; padding: 12px 15px;
+  border-radius: 4px; font-size: 0.9rem; color: #0d47a1; margin-bottom: 15px;
+}
+
+/* Inputs del Formulario */
+#form-compra { display: flex; flex-direction: column; gap: 15px; }
 .form-row { display: flex; gap: 1rem; }
-.form-group { margin-bottom: 1rem; flex: 1; }
-.form-group label { display: block; font-size: 0.9rem; margin-bottom: 0.3rem; font-weight: bold; }
-.form-group input, .form-group select { width: 100%; padding: 0.7rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; transition: all 0.2s; }
-.form-group input[readonly], .form-group select[disabled] { background-color: #f0f0f0; color: #555; cursor: not-allowed; border-color: #bbb; font-weight: 600; }
-.status-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; margin-left: 6px; font-weight: 600; vertical-align: middle; display: inline-block; }
+.form-group { flex: 1; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; color: #555; }
+.form-group input, .form-group select {
+  width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px;
+  font-size: 1rem; transition: border-color 0.2s; outline: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--tinka-green); }
+.status-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; margin-left: 6px; font-weight: 600; display: inline-block; }
 .status-badge.buscando { background: #fff3cd; color: #856404; }
 .status-badge.encontrado { background: #d4edda; color: #155724; }
 .status-badge.nuevo { background: #cce5ff; color: #004085; }
-.resumen-total { font-size: 1.2rem; font-weight: bold; text-align: right; margin: 1rem 0; color: var(--tinka-red); }
-.btn-submit { width: 100%; background: var(--tinka-green); color: white; border: none; padding: 1rem; border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer; margin-top: 1rem; }
-.btn-submit:hover { background: #005c38; }
+
+/* Controles de cantidad (+ / -) */
+.cantidad-control { display: flex; align-items: center; gap: 15px; background: #f8f9fa; padding: 5px; border-radius: 8px; border: 1px solid #ccc; }
+.cantidad-control input { text-align: center; border: none !important; background: transparent !important; font-weight: bold; font-size: 1.2rem; padding: 0 !important; width: 50px; }
+.btn-cantidad { width: 36px; height: 36px; border-radius: 6px; border: none; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 1.2rem; font-weight: bold; cursor: pointer; color: var(--tinka-green); transition: all 0.2s; }
+.btn-cantidad:hover { background: var(--tinka-green); color: white; }
+
+/* Total y Botón Confirmar */
+.total-pagar { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; font-weight: bold; padding: 15px; background: #fff9e6; border-radius: 8px; border: 1px solid var(--tinka-yellow); margin-top: 10px; }
+.total-monto { font-size: 1.5rem; color: var(--tinka-red); }
+.btn-confirmar { width: 100%; background: var(--tinka-red); color: white; border: none; padding: 15px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+.btn-confirmar:hover { background: #b00e3a; }
+.btn-confirmar:disabled { background: #999; cursor: not-allowed; }
+
+/* =========================================
+   PANTALLA DE VALIDACIÓN (YAPE / POLLING)
+   ========================================= */
+.validacion-pago { text-align: center; margin-top: 15px; }
+.validacion-titulo { color: var(--tinka-green); margin-bottom: 10px; font-size: 1.4rem; }
+.validacion-monto { background: #fff9e6; border: 2px dashed var(--tinka-yellow); padding: 15px; border-radius: 12px; font-size: 1.1rem; margin: 15px 0; color: var(--tinka-text); }
+.validacion-monto strong { color: var(--tinka-red); font-size: 1.3rem; }
+.validacion-instrucciones { text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 15px; border-left: 4px solid var(--tinka-red); }
+.validacion-instrucciones ul { margin-left: 20px; margin-top: 8px; }
+.validacion-info { font-size: 0.9rem; color: #666; margin-bottom: 15px; }
+.comprobante-opcional { background: #f1f8ff; padding: 15px; border-radius: 8px; margin-bottom: 15px; text-align: left; border: 1px solid #cce5ff; }
+.btn-subir-comprobante { background: var(--tinka-green); color: white; padding: 8px 15px; border-radius: 6px; border: none; cursor: pointer; margin-top: 8px; font-weight: bold; width: 100%; transition: background 0.2s; }
+.btn-subir-comprobante:hover { background: #005c38; }
+.comprobante-status { font-size: 0.85rem; margin-top: 5px; font-weight: bold; }
+.validacion-tiempo { font-size: 1.1rem; font-weight: bold; color: var(--tinka-red); margin-bottom: 10px; }
+.validacion-estado { font-size: 1rem; font-weight: bold; color: #2196f3; animation: pulse 1.5s infinite; }
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* =========================================
+   PANTALLA DE ÉXITO
+   ========================================= */
+.resultado-compra { text-align: center; padding: 20px; }
+.success-title { color: var(--tinka-green); font-size: 2rem; margin-bottom: 10px; }
+.success-box { background: #f0fdf4; border: 2px solid var(--tinka-green); padding: 15px; border-radius: 8px; margin: 15px 0; text-align: left; }
+.success-box h3 { color: var(--tinka-green); font-size: 1.1rem; margin-bottom: 10px; }
+.success-box ul { list-style: none; padding: 0; }
+.success-box li { font-size: 1.1rem; padding: 5px 0; border-bottom: 1px dashed #ccc; font-weight: bold; color: var(--tinka-text); }
+.success-box li:last-child { border-bottom: none; }
+
 .hidden { display: none !important; }
 
-/* Resumen de Tickets */
-.ticket-resumen-compacto { background: white; border-radius: 16px; padding: 1.5rem; max-width: 450px; margin: 0 auto; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
-.ticket-header { background: linear-gradient(135deg, var(--tinka-red) 0%, #b00e3a 100%); color: white; padding: 1rem; border-radius: 12px 12px 0 0; margin: -1.5rem -1.5rem 1.5rem -1.5rem; text-align: center; }
-.ticket-header h3 { margin: 0; font-size: 1.2rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; }
-.ticket-info-row { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
-.ticket-info-item { flex: 1; background: #f8f9fa; padding: 0.8rem; border-radius: 10px; border: 1px solid #e9ecef; display: flex; flex-direction: column; gap: 0.3rem; }
-.ticket-info-item.total-box { background: #fff9e6; border-color: var(--tinka-yellow); }
-.ticket-label { font-size: 0.7rem; font-weight: 700; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; }
-.ticket-value { font-size: 0.95rem; font-weight: 800; color: var(--tinka-text); line-height: 1.2; }
-.total-number { font-size: 1.8rem; color: var(--tinka-red); }
-.ticket-numeros-box { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border: 2px dashed var(--tinka-green); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.5rem; text-align: center; }
-.ticket-numeros-label { font-size: 0.75rem; font-weight: 700; color: var(--tinka-green); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
-.ticket-numeros { font-size: 1.6rem; font-weight: 900; color: var(--tinka-red); letter-spacing: 2px; font-family: 'Courier New', monospace; word-break: break-all; }
-.ticket-detalles { background: #f8f9fa; border-radius: 10px; padding: 1rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.6rem; }
-.ticket-detalle-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
-.detalle-label { font-weight: 600; color: #6c757d; }
-.detalle-value { font-weight: 800; color: var(--tinka-text); }
-.total-pagado { color: var(--tinka-green); font-size: 1.1rem; }
-.btn-aceptar-ticket { width: 100%; background: var(--tinka-green); color: white; border: none; padding: 1rem; border-radius: 10px; font-size: 1.1rem; font-weight: 900; cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.5px; }
-.btn-aceptar-ticket:hover { background: #005c38; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 123, 75, 0.3); }
-.btn-aceptar-ticket:active { transform: translateY(0); }
-
-#preview-comprobante { display: none; max-width: 100%; max-height: 200px; width: auto; height: auto; object-fit: contain; margin: 0.8rem auto; border-radius: 8px; border: 2px solid #e0e0e0; background: #f8f9fa; padding: 0.5rem; }
-#preview-comprobante[src=""] { display: none !important; }
-
+/* =========================================
+   RESPONSIVE
+   ========================================= */
 @media (max-width: 900px) {
   .main-container { flex-direction: column; }
   .col-right { width: 100%; height: auto; }
   .promos-viewport { height: 480px; }
   .card-sorteo { width: 85vw; max-width: none; }
 }
-
 @media (max-width: 500px) {
-  .ticket-resumen-compacto { padding: 1rem; }
-  .ticket-header { margin: -1rem -1rem 1rem -1rem; padding: 0.8rem; }
-  .ticket-header h3 { font-size: 1rem; }
-  .ticket-info-row { flex-direction: column; gap: 0.8rem; }
-  .ticket-numeros { font-size: 1.3rem; }
-  .ticket-detalle-item { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+  .form-row { flex-direction: column; gap: 15px; }
+  .modal-content { padding: 1.2rem; }
 }
