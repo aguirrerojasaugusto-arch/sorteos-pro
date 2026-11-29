@@ -15,8 +15,6 @@ async function cargarDatos() {
     state.sorteos = data.sorteos || [];
     state.config = data.config || {};
 
-    // Renderizar Banner (Simplificado)
-   // ✅ BLOQUE CORREGIDO ✅
     // Renderizar Banner (Con imagen por defecto si falla)
     const bannerCont = document.getElementById('banner-rotativo');
     if (bannerCont) {
@@ -72,7 +70,6 @@ function renderizarTarjetas() {
 }
 
 // 3. Abrir Modal (Botón Participar)
-// ✅ BLOQUE CORREGIDO ✅
 window.abrirModal = function(id) {
   state.sorteoActual = state.sorteos.find(s => s.id === id);
   if (!state.sorteoActual) return;
@@ -82,7 +79,7 @@ window.abrirModal = function(id) {
   document.getElementById('inp-cantidad').value = 1;
   actualizarTotal();
 
-  // ✅ ARREGLO: Llenar los datos de Yape en las instrucciones
+  // Llenar los datos de Yape en las instrucciones
   document.getElementById('pago-numero').textContent = state.config?.yape_numero || '993 897 647';
   document.getElementById('pago-nombre').textContent = state.config?.yape_titular || 'Artesanía Mariposita';
 
@@ -98,6 +95,12 @@ window.abrirModal = function(id) {
   document.getElementById('form-compra').classList.remove('hidden');
   document.getElementById('validacion-pago').classList.add('hidden');
   document.getElementById('resultado-compra').classList.add('hidden');
+  
+  // Limpiar campos de validación (código 3d y mensajes)
+  const msgCodigo = document.getElementById('msg-codigo');
+  if (msgCodigo) msgCodigo.textContent = '';
+  const inpCodigo = document.getElementById('inp-codigo-3d');
+  if (inpCodigo) inpCodigo.value = '';
   
   document.getElementById('modal-compra').classList.remove('hidden');
   document.getElementById('modal-compra').classList.add('active');
@@ -195,7 +198,7 @@ document.getElementById('form-compra')?.addEventListener('submit', async (e) => 
     document.getElementById('form-compra').classList.add('hidden');
     document.getElementById('validacion-pago').classList.remove('hidden');
     
-    // Pintar los datos mágicos (con centavos random)
+    // Pintar los datos mágicos (monto exacto)
     document.getElementById('val-total').textContent = data.monto_total.toFixed(2);
     document.getElementById('val-numero').textContent = data.yape_numero;
     document.getElementById('val-nombre').textContent = data.yape_titular;
@@ -231,7 +234,7 @@ function iniciarPolling(expiraEn) {
       return;
     }
 
-    // ✅ PASO 3 DE LA IMAGEN: Si pasan 30 segundos, habilitar respaldo manual
+    // Si pasan 30 segundos, habilitar respaldo manual (Subir captura)
     if (Date.now() - inicioTs > 30000 && !isManualEnabled) {
       isManualEnabled = true;
       estadoEl.innerHTML = '⚠️ El SMS está tardando. Sube tu captura para validación manual.';
@@ -291,6 +294,53 @@ document.getElementById('btn-subir-comprobante')?.addEventListener('click', asyn
   } catch (err) {
     statusEl.textContent = '❌ ' + err.message;
     statusEl.style.color = 'red';
+  }
+});
+
+// 8.5 Validación Manual por Código de 3 Dígitos (NUEVO)
+document.getElementById('btn-validar-codigo')?.addEventListener('click', async () => {
+  const input = document.getElementById('inp-codigo-3d');
+  const btn = document.getElementById('btn-validar-codigo');
+  const msg = document.getElementById('msg-codigo');
+  const codigo = input.value.trim();
+
+  if (!/^\d{3}$/.test(codigo)) {
+    msg.textContent = '⚠️ Ingresa exactamente 3 dígitos numéricos.';
+    msg.style.color = 'orange';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Validando...';
+  msg.textContent = '🔍 Consultando con el banco...';
+  msg.style.color = '#2196f3';
+
+  try {
+    const res = await fetch(`/api/public/pago-pendiente/${state.pagoToken}/codigo`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo_3d: codigo })
+    });
+    const data = await res.json();
+    
+    if (!res.ok) throw new Error(data.error || 'Código incorrecto');
+
+    if (data.estado === 'validado') {
+      msg.textContent = '✅ ¡Código correcto! Pago validado.';
+      msg.style.color = 'green';
+      clearInterval(state.pollInterval);
+      mostrarExito(data.tickets || []);
+    } else if (data.estado === 'verificando') {
+      msg.textContent = `⏳ ${data.message}`;
+      msg.style.color = '#2196f3';
+      input.value = '';
+    }
+  } catch (err) {
+    msg.textContent = '❌ ' + err.message;
+    msg.style.color = 'red';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Validar Código';
   }
 });
 

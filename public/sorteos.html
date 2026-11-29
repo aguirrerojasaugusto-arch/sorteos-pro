@@ -122,6 +122,17 @@
       </form>
 
       <!-- PANTALLA DE VALIDACIÓN DE PAGO -->
+     <!-- ✅ NUEVO: Campo para código de seguridad -->
+        <div style="background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin-bottom: 15px; text-align: center;">
+          <p style="font-size: 14px; margin-bottom: 10px; font-weight: bold; color: #333;">
+            🔑 Ingresa los últimos 3 dígitos de tu constancia Yape:
+          </p>
+          <div style="display: flex; gap: 10px; justify-content: center;">
+            <input type="text" id="inp-codigo-3d" maxlength="3" placeholder="Ej: 123" style="width: 120px; padding: 10px; border: 2px solid #ccc; border-radius: 8px; font-size: 1.2rem; text-align: center; letter-spacing: 5px; font-weight: bold; outline: none; transition: border-color 0.2s;">
+            <button type="button" id="btn-validar-codigo" class="btn-confirmar" style="width: auto; padding: 10px 20px; font-size: 1rem;">Validar Código</button>
+          </div>
+          <p id="msg-codigo" style="font-size: 13px; margin-top: 10px; font-weight: bold; min-height: 18px;"></p>
+        </div>
       <div id="validacion-pago" class="validacion-pago hidden">
         <h3 class="validacion-titulo">⏳ Validando tu pago...</h3>
         <p class="validacion-monto">
@@ -151,7 +162,7 @@
           <button type="button" id="btn-subir-comprobante" class="btn-subir-comprobante">📤 Subir Captura</button>
           <p id="comprobante-status" class="comprobante-status"></p>
         </div>
-        
+
         <div class="validacion-tiempo">
           <p>Tiempo restante: <strong id="val-tiempo">10:00</strong></p>
         </div>
