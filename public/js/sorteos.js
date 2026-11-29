@@ -15,13 +15,13 @@ let sorteosPaused = false;
 let sorteosLastTs = null;
 const SPEED = 50; 
 
-// ✅ NUEVAS Variables para la animación (PROMOCIONES)
+// Variables para la animación (PROMOCIONES)
 let promosOffset = 0;
 let promosVuelta = 0;
 let promosRaf = null;
 let promosPaused = false;
 let promosLastTs = null;
-const PROMO_SPEED = 30; // Velocidad de las promos
+const PROMO_SPEED = 30; 
 
 // 1. Cargar Datos del Backend
 async function cargarDatos() {
@@ -53,7 +53,6 @@ async function cargarDatos() {
         </div>
       `).join('');
       
-      // ✅ Iniciar la animación de promociones después de pintarlas
       setTimeout(iniciarAutoScrollPromos, 500);
     }
 
@@ -86,7 +85,6 @@ function renderizarTarjetas() {
     grid.appendChild(card);
   });
 
-  // Iniciar el auto-scroll de sorteos
   setTimeout(iniciarAutoScrollLento, 500);
 }
 
@@ -137,7 +135,7 @@ function iniciarAutoScrollLento() {
   sorteosRaf = requestAnimationFrame(step);
 }
 
-// ✅ 4. Motor de Animación (PROMOCIONES)
+// 4. Motor de Animación (PROMOCIONES)
 function iniciarAutoScrollPromos() {
   const viewport = document.getElementById('promos-viewport');
   const track = document.getElementById('promos-track');
@@ -150,7 +148,6 @@ function iniciarAutoScrollPromos() {
   const viewportH = viewport.clientHeight;
   let unidadH = track.scrollHeight;
 
-  // Duplicar hasta llenar el alto de la pantalla
   let guard = 0;
   while (unidadH < viewportH + gap && guard < 10) {
     baseCards.forEach(card => track.appendChild(card.cloneNode(true)));
@@ -158,7 +155,6 @@ function iniciarAutoScrollPromos() {
     guard++;
   }
 
-  // Duplicar para el efecto infinito
   const allCards = Array.from(track.children);
   allCards.forEach(card => track.appendChild(card.cloneNode(true)));
 
@@ -199,12 +195,17 @@ window.abrirModal = function(id) {
   document.getElementById('pago-numero').textContent = state.config?.yape_numero || '993 897 647';
   document.getElementById('pago-nombre').textContent = state.config?.yape_titular || 'Artesanía Mariposita';
 
+  // Limpiar formulario
   document.getElementById('inp-dni').value = '';
   document.getElementById('inp-celular').value = '';
   document.getElementById('inp-nombres').value = '';
   document.getElementById('inp-apellidos').value = '';
+  document.getElementById('inp-departamento').value = '';
   document.getElementById('dni-status').textContent = '';
   document.getElementById('dni-status').className = 'status-badge';
+  
+  // ✅ Aseguramos que los campos empiecen desbloqueados
+  bloquearCampos(false);
   
   document.getElementById('form-compra').classList.remove('hidden');
   document.getElementById('validacion-pago').classList.add('hidden');
@@ -242,14 +243,45 @@ function actualizarTotal() {
   document.getElementById('total-amount').textContent = total;
 }
 
-// 7. Autocompletado por DNI
+// ✅ NUEVA FUNCIÓN: Bloquear/Desbloquear campos del cliente
+function bloquearCampos(bloquear) {
+  const inputs = ['inp-nombres', 'inp-apellidos', 'inp-celular'];
+  
+  inputs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.readOnly = bloquear;
+      el.style.backgroundColor = bloquear ? '#f0f0f0' : '#fff';
+      el.style.color = bloquear ? '#666' : '#333';
+      el.style.cursor = bloquear ? 'not-allowed' : 'text';
+    }
+  });
+
+  const select = document.getElementById('inp-departamento');
+  if (select) {
+    select.disabled = bloquear;
+    select.style.backgroundColor = bloquear ? '#f0f0f0' : '#fff';
+    select.style.color = bloquear ? '#666' : '#333';
+    select.style.cursor = bloquear ? 'not-allowed' : 'pointer';
+  }
+}
+
+// 7. Autocompletado por DNI (MODIFICADO)
 let dniTimer;
 document.getElementById('inp-dni')?.addEventListener('input', (e) => {
   const dni = e.target.value.trim();
   const status = document.getElementById('dni-status');
+  
+  // Si el DNI está incompleto, limpiamos todo y desbloqueamos
   if (dni.length < 8) {
     status.textContent = '';
     status.className = 'status-badge';
+    bloquearCampos(false);
+    
+    document.getElementById('inp-nombres').value = '';
+    document.getElementById('inp-apellidos').value = '';
+    document.getElementById('inp-celular').value = '';
+    document.getElementById('inp-departamento').value = '';
     return;
   }
   
@@ -261,6 +293,7 @@ document.getElementById('inp-dni')?.addEventListener('input', (e) => {
     try {
       const res = await fetch(`/api/public/cliente/${dni}`);
       const data = await res.json();
+      
       if (data.encontrado) {
         document.getElementById('inp-nombres').value = data.datos.nombres || '';
         document.getElementById('inp-apellidos').value = data.datos.apellidos || '';
@@ -268,13 +301,21 @@ document.getElementById('inp-dni')?.addEventListener('input', (e) => {
         document.getElementById('inp-departamento').value = data.datos.departamento || '';
         status.textContent = '✓ Registrado';
         status.className = 'status-badge encontrado';
+        
+        // 🔒 Bloqueamos los campos
+        bloquearCampos(true);
+        
       } else {
         status.textContent = '✗ Nuevo';
         status.className = 'status-badge nuevo';
+        
+        // 🔓 Desbloqueamos para que ingrese datos
+        bloquearCampos(false);
       }
     } catch {
       status.textContent = 'Error';
       status.className = 'status-badge';
+      bloquearCampos(false);
     }
   }, 500);
 });
@@ -510,7 +551,7 @@ window.scrollSorteos = function(direction) {
   track.style.transform = `translateX(${sorteosOffset}px)`;
 };
 
-// ✅ 14. Mover las flechas de las Promociones
+// 14. Mover las flechas de las Promociones
 window.scrollPromos = function(direction) {
   const track = document.getElementById('promos-track');
   if (!track || !promosVuelta) return;
