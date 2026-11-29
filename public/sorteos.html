@@ -6,8 +6,8 @@
   <title>Sorteos Disponibles - Juega y Gana</title>
   <link rel="stylesheet" href="/css/main.css" />
   <link rel="stylesheet" href="/css/components.css" />
-  <!-- ✅ CAMBIAMOS A v=99 PARA FORZAR LA DESCARGA DEL CSS NUEVO -->
-  <link rel="stylesheet" href="/css/sorteos.css?v=99" />
+  <!-- ✅ CAMBIAMOS A v=100 PARA FORZAR LA DESCARGA DEL CSS NUEVO -->
+  <link rel="stylesheet" href="/css/sorteos.css?v=100" />
 </head>
 <body>
   <header class="site-header">
@@ -25,21 +25,23 @@
 
       <h2 class="section-title">Sorteos Disponibles</h2>
       
-      <!-- ✅ CARRUSEL CON ESTILOS EN LÍNEA (A PRUEBA DE CACHÉ) -->
-      <div class="carrusel-sorteos-wrapper" style="position: relative; width: 100%; overflow: hidden; padding: 1rem 60px; box-sizing: border-box;">
+      <!-- ✅ NUEVA ESTRUCTURA FLEXBOX (A PRUEBA DE BALAS) -->
+      <div class="carrusel-sorteos-wrapper" style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px; padding: 1rem 0;">
         
-        <!-- Botón Izquierdo (Anclado a la izquierda) -->
+        <!-- Botón Izquierdo -->
         <button onclick="scrollSorteos(-1)" 
-                style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 999; width: 46px; height: 46px; border-radius: 50%; background: white; border: 2px solid #007B4B; color: #007B4B; font-size: 1.5rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                style="flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; background: white; border: 2px solid #007B4B; color: #007B4B; font-size: 1.5rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 10;">
           &#10094;
         </button>
 
-        <!-- Contenedor de las tarjetas -->
-        <div class="grid-sorteos" id="grid-sorteos" style="display: flex; gap: 1.5rem; width: max-content; will-change: transform;"></div>
+        <!-- EL CONTENEDOR MÁGICO: Recorta las tarjetas que se salen -->
+        <div style="flex-grow: 1; overflow: hidden; width: 100%; position: relative;">
+          <div class="grid-sorteos" id="grid-sorteos" style="display: flex; gap: 1.5rem; width: max-content; will-change: transform;"></div>
+        </div>
 
-        <!-- Botón Derecho (Anclado a la derecha) -->
+        <!-- Botón Derecho -->
         <button onclick="scrollSorteos(1)" 
-                style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 999; width: 46px; height: 46px; border-radius: 50%; background: white; border: 2px solid #007B4B; color: #007B4B; font-size: 1.5rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                style="flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; background: white; border: 2px solid #007B4B; color: #007B4B; font-size: 1.5rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 10;">
           &#10095;
         </button>
 
@@ -61,7 +63,7 @@
     </div>
   </main> 
 
-  <!-- MODAL DE COMPRA -->
+  <!-- MODAL DE COMPRA (INTACTO) -->
   <div id="modal-compra" class="modal-overlay hidden">
     <div class="modal-content">
       <button class="modal-close" onclick="cerrarModalCompra()">✕</button>
@@ -182,7 +184,7 @@
     </div>
   </div>
 
-  <!-- ✅ CAMBIAMOS A v=99 PARA FORZAR LA DESCARGA DEL JS NUEVO -->
-  <script type="module" src="/js/sorteos.js?v=99"></script>
+  <!-- ✅ CAMBIAMOS A v=100 PARA FORZAR LA DESCARGA DEL JS NUEVO -->
+  <script type="module" src="/js/sorteos.js?v=100"></script>
 </body>
 </html>

@@ -26,47 +26,6 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .banner-rotativo img.active { opacity: 1; }
 .section-title { font-size: 1.2rem; color: var(--tinka-green); border-left: 4px solid var(--tinka-red); padding-left: 10px; margin-top: 1rem; }
 
-/* =========================================
-   CARRUSEL DE SORTEOS (BLINDADO)
-   ========================================= */
-.carrusel-sorteos-wrapper { 
-  display: block !important;
-  width: 100% !important; 
-  position: relative !important; /* Ancla los botones absolutos */
-  overflow: hidden !important; 
-  padding: 1rem 60px !important; 
-  min-height: 380px !important; 
-}
-
-.arrow-btn-sorteos { 
-  position: absolute !important; 
-  top: 50% !important; 
-  transform: translateY(-50%) !important; 
-  width: 46px !important; 
-  height: 46px !important; 
-  border-radius: 50% !important; 
-  background: #ffffff !important; 
-  border: 2px solid var(--tinka-green) !important; 
-  color: var(--tinka-green) !important; 
-  font-size: 1.5rem !important; 
-  cursor: pointer !important; 
-  z-index: 999 !important; 
-  display: flex !important; 
-  align-items: center !important; 
-  justify-content: center !important; 
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important; 
-  padding: 0 !important; 
-}
-
-.arrow-btn-sorteos:hover { 
-  background: var(--tinka-green) !important; 
-  color: #ffffff !important; 
-}
-
-.arrow-btn-sorteos-left  { left: 5px !important; }
-.arrow-btn-sorteos-right { right: 5px !important; }
-
-@media (max-width: 700px) { .arrow-btn-sorteos { display: none !important; } }
 
 .grid-sorteos { 
   display: flex !important; 
