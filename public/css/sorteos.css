@@ -26,7 +26,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .banner-rotativo img.active { opacity: 1; }
 .section-title { font-size: 1.2rem; color: var(--tinka-green); border-left: 4px solid var(--tinka-red); padding-left: 10px; margin-top: 1rem; }
 
-
+/* CARRUSEL DE SORTEOS */
 .grid-sorteos { 
   display: flex !important; 
   gap: 1.5rem !important; 
@@ -35,7 +35,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
   min-height: 300px !important; 
 }
 
-/* TARJETAS */
+/* TARJETAS DE SORTEOS */
 .card-sorteo { width: calc(50vw - 3rem); max-width: 400px; min-width: 280px; flex: 0 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; border: 2px solid #e0e0e0; }
 .card-sorteo:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); border-color: var(--tinka-green); }
 .card-img { width: 100%; height: 160px; object-fit: cover; background: #ddd; }
@@ -47,7 +47,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .btn-participar:hover { background: #b00e3a; }
 .btn-participar:disabled { background: #999; cursor: not-allowed; }
 
-/* PROMOCIONES (SE MANTIENEN IGUAL) */
+/* PROMOCIONES (COLUMNA DERECHA) */
 .col-right { width: 320px; flex-shrink: 0; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
 .promos-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #eee; flex-shrink: 0; }
 .promos-header h3 { font-size: 1rem; color: var(--tinka-green); }

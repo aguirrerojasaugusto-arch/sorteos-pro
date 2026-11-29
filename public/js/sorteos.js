@@ -7,13 +7,21 @@ const state = {
   pollInterval: null
 };
 
-// Variables para la animación del carrusel
+// Variables para la animación del carrusel (SORTEOS)
 let sorteosOffset = 0;
 let sorteosVuelta = 0;
 let sorteosRaf = null;
 let sorteosPaused = false;
 let sorteosLastTs = null;
 const SPEED = 50; 
+
+// ✅ NUEVAS Variables para la animación (PROMOCIONES)
+let promosOffset = 0;
+let promosVuelta = 0;
+let promosRaf = null;
+let promosPaused = false;
+let promosLastTs = null;
+const PROMO_SPEED = 30; // Velocidad de las promos
 
 // 1. Cargar Datos del Backend
 async function cargarDatos() {
@@ -37,13 +45,16 @@ async function cargarDatos() {
 
     // Renderizar Promos Laterales
     const promosTrack = document.getElementById('promos-track');
-    if (promosTrack && data.promos_laterales) {
+    if (promosTrack && data.promos_laterales && data.promos_laterales.length > 0) {
       promosTrack.innerHTML = data.promos_laterales.map(p => `
         <div class="promo-card" style="margin-bottom: 10px;">
-          <img src="${p.url_imagen}">
+          <img src="${p.url_imagen}" style="width: 100%; height: auto; display: block;">
           <div class="promo-fecha">${p.fecha || ''}</div>
         </div>
       `).join('');
+      
+      // ✅ Iniciar la animación de promociones después de pintarlas
+      setTimeout(iniciarAutoScrollPromos, 500);
     }
 
     renderizarTarjetas();
@@ -75,11 +86,11 @@ function renderizarTarjetas() {
     grid.appendChild(card);
   });
 
-  // ✅ IMPORTANTE: Iniciar el auto-scroll después de pintar las tarjetas
+  // Iniciar el auto-scroll de sorteos
   setTimeout(iniciarAutoScrollLento, 500);
 }
 
-// 3. Motor de Animación del Carrusel (NUEVO)
+// 3. Motor de Animación del Carrusel (SORTEOS)
 function iniciarAutoScrollLento() {
   const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
   const track = document.getElementById('grid-sorteos');
@@ -92,7 +103,6 @@ function iniciarAutoScrollLento() {
   const viewportW = wrapper.clientWidth;
   let unidadW = track.scrollWidth;
 
-  // Duplicar tarjetas para llenar la pantalla
   let guard = 0;
   while (unidadW < viewportW + gap && guard < 10) {
     baseCards.forEach(card => track.appendChild(card.cloneNode(true)));
@@ -100,7 +110,6 @@ function iniciarAutoScrollLento() {
     guard++;
   }
 
-  // Duplicar todo para el efecto infinito
   const allCards = Array.from(track.children);
   allCards.forEach(card => track.appendChild(card.cloneNode(true)));
 
@@ -108,7 +117,6 @@ function iniciarAutoScrollLento() {
   sorteosOffset = 0;
   track.style.transform = `translateX(0px)`;
 
-  // Iniciar bucle
   if (sorteosRaf) cancelAnimationFrame(sorteosRaf);
   wrapper.onmouseenter = () => sorteosPaused = true;
   wrapper.onmouseleave = () => sorteosPaused = false;
@@ -129,7 +137,56 @@ function iniciarAutoScrollLento() {
   sorteosRaf = requestAnimationFrame(step);
 }
 
-// 4. Abrir Modal (Botón Participar)
+// ✅ 4. Motor de Animación (PROMOCIONES)
+function iniciarAutoScrollPromos() {
+  const viewport = document.getElementById('promos-viewport');
+  const track = document.getElementById('promos-track');
+  if (!viewport || !track) return;
+
+  const baseCards = Array.from(track.children);
+  if (baseCards.length === 0) return;
+
+  const gap = parseFloat(getComputedStyle(track).gap) || 12;
+  const viewportH = viewport.clientHeight;
+  let unidadH = track.scrollHeight;
+
+  // Duplicar hasta llenar el alto de la pantalla
+  let guard = 0;
+  while (unidadH < viewportH + gap && guard < 10) {
+    baseCards.forEach(card => track.appendChild(card.cloneNode(true)));
+    unidadH = track.scrollHeight;
+    guard++;
+  }
+
+  // Duplicar para el efecto infinito
+  const allCards = Array.from(track.children);
+  allCards.forEach(card => track.appendChild(card.cloneNode(true)));
+
+  promosVuelta = unidadH + gap;
+  promosOffset = 0;
+  track.style.transform = `translateY(0px)`;
+
+  if (promosRaf) cancelAnimationFrame(promosRaf);
+  viewport.onmouseenter = () => promosPaused = true;
+  viewport.onmouseleave = () => promosPaused = false;
+  promosLastTs = null;
+
+  const step = (ts) => {
+    if (promosLastTs == null) promosLastTs = ts;
+    const dt = (ts - promosLastTs) / 1000;
+    promosLastTs = ts;
+
+    if (!promosPaused && promosVuelta > 0) {
+      promosOffset -= PROMO_SPEED * dt;
+      if (promosOffset <= -promosVuelta) promosOffset += promosVuelta;
+      track.style.transform = `translateY(${promosOffset}px)`;
+    }
+    promosRaf = requestAnimationFrame(step);
+  };
+  promosRaf = requestAnimationFrame(step);
+}
+
+// 5. Abrir Modal (Botón Participar)
 window.abrirModal = function(id) {
   state.sorteoActual = state.sorteos.find(s => s.id === id);
   if (!state.sorteoActual) return;
@@ -168,7 +225,7 @@ window.cerrarModalCompra = function() {
   if (state.pollInterval) clearInterval(state.pollInterval);
 };
 
-// 5. Controles de cantidad
+// 6. Controles de cantidad
 document.getElementById('btn-menos')?.addEventListener('click', () => {
   const inp = document.getElementById('inp-cantidad');
   if (inp.value > 1) { inp.value--; actualizarTotal(); }
@@ -185,7 +242,7 @@ function actualizarTotal() {
   document.getElementById('total-amount').textContent = total;
 }
 
-// 6. Autocompletado por DNI
+// 7. Autocompletado por DNI
 let dniTimer;
 document.getElementById('inp-dni')?.addEventListener('input', (e) => {
   const dni = e.target.value.trim();
@@ -222,7 +279,7 @@ document.getElementById('inp-dni')?.addEventListener('input', (e) => {
   }, 500);
 });
 
-// 7. Submit Form (Crear Pago Pendiente)
+// 8. Submit Form (Crear Pago Pendiente)
 document.getElementById('form-compra')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.querySelector('.btn-confirmar');
@@ -266,7 +323,7 @@ document.getElementById('form-compra')?.addEventListener('submit', async (e) => 
   }
 });
 
-// 8. Polling y Temporizador
+// 9. Polling y Temporizador
 function iniciarPolling(expiraEn) {
   const tiempoEl = document.getElementById('val-tiempo');
   const estadoEl = document.getElementById('val-estado');
@@ -315,7 +372,7 @@ function iniciarPolling(expiraEn) {
   }, 3000);
 }
 
-// 9. Subir Comprobante
+// 10. Subir Comprobante
 document.getElementById('btn-subir-comprobante')?.addEventListener('click', async () => {
   const fileInput = document.getElementById('inp-comprobante-validacion');
   const statusEl = document.getElementById('comprobante-status');
@@ -347,7 +404,7 @@ document.getElementById('btn-subir-comprobante')?.addEventListener('click', asyn
   }
 });
 
-// 10. Validación Manual por Código de 3 Dígitos
+// 11. Validación Manual por Código de 3 Dígitos
 document.getElementById('btn-validar-codigo')?.addEventListener('click', async () => {
   const input = document.getElementById('inp-codigo-3d');
   const btn = document.getElementById('btn-validar-codigo');
@@ -394,7 +451,7 @@ document.getElementById('btn-validar-codigo')?.addEventListener('click', async (
   }
 });
 
-// 11. Pantallas de Éxito y Revisión
+// 12. Pantallas de Éxito y Revisión
 function mostrarExito(tickets) {
   document.getElementById('validacion-pago').classList.add('hidden');
   const resDiv = document.getElementById('resultado-compra');
@@ -436,7 +493,7 @@ function mostrarPantallaRevisionManual() {
   `;
 }
 
-// 12. Mover las flechas del carrusel (CORREGIDO)
+// 13. Mover las flechas del carrusel
 window.scrollSorteos = function(direction) {
   const track = document.getElementById('grid-sorteos');
   if (!track || !sorteosVuelta) return;
@@ -451,6 +508,23 @@ window.scrollSorteos = function(direction) {
   while (sorteosOffset > 0) sorteosOffset -= sorteosVuelta;
 
   track.style.transform = `translateX(${sorteosOffset}px)`;
+};
+
+// ✅ 14. Mover las flechas de las Promociones
+window.scrollPromos = function(direction) {
+  const track = document.getElementById('promos-track');
+  if (!track || !promosVuelta) return;
+
+  const card = track.querySelector('.promo-card');
+  if (!card) return;
+
+  const gap = parseFloat(getComputedStyle(track).gap) || 12;
+  promosOffset -= direction * (card.offsetHeight + gap);
+
+  while (promosOffset <= -promosVuelta) promosOffset += promosVuelta;
+  while (promosOffset > 0) promosOffset -= promosVuelta;
+
+  track.style.transform = `translateY(${promosOffset}px)`;
 };
 
 // Iniciar todo
