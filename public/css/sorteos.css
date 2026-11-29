@@ -9,25 +9,17 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
 body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 100vh; }
 
-/* =========================================
-   ✅ HEADER Y BOTÓN DE VOLVER
-   ========================================= */
+/* HEADER */
 .site-header { padding: 20px 20px 0 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.btn-volver {
-  display: inline-block; text-decoration: none; color: var(--tinka-green);
-  font-weight: bold; background: white; padding: 8px 16px; border-radius: 20px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s; font-size: 0.9rem;
-}
+.btn-volver { display: inline-block; text-decoration: none; color: var(--tinka-green); font-weight: bold; background: white; padding: 8px 16px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s; font-size: 0.9rem; }
 .btn-volver:hover { background: var(--tinka-green); color: white; }
 .site-title { color: var(--tinka-green); font-size: 1.8rem; margin-bottom: 10px; }
 
-/* =========================================
-   CONTENEDOR PRINCIPAL
-   ========================================= */
+/* CONTENEDOR PRINCIPAL */
 .main-container { display: flex; max-width: 1200px; margin: 1rem auto 2rem; gap: 1.5rem; padding: 0 1rem; align-items: stretch; }
 .col-left { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; width: 100%; overflow: hidden; }
 
-/* Banners */
+/* BANNERS */
 .banner-container { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); height: 350px; width: 100%; position: relative; }
 .banner-rotativo { width: 100%; height: 100%; position: relative; }
 .banner-rotativo img { position: absolute; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.8s ease-in-out; }
@@ -35,44 +27,57 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .section-title { font-size: 1.2rem; color: var(--tinka-green); border-left: 4px solid var(--tinka-red); padding-left: 10px; margin-top: 1rem; }
 
 /* =========================================
-   CARRUSEL DE SORTEOS
+   CARRUSEL DE SORTEOS (BLINDADO)
    ========================================= */
-/* ✅ FIX: Posicionamiento estricto para que las flechas no se vayan al centro */
 .carrusel-sorteos-wrapper { 
-  width: 100%; 
-  max-width: 100%; 
-  overflow: hidden; 
-  position: relative !important; /* Obliga a anclar los botones aquí */
-  padding: 1rem 60px; 
-  min-height: 350px; 
+  display: block !important;
+  width: 100% !important; 
+  position: relative !important; /* Ancla los botones absolutos */
+  overflow: hidden !important; 
+  padding: 1rem 60px !important; 
+  min-height: 380px !important; 
 }
 
 .arrow-btn-sorteos { 
   position: absolute !important; 
   top: 50% !important; 
   transform: translateY(-50%) !important; 
-  width: 46px; height: 46px; 
-  border-radius: 50%; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); 
-  color: var(--tinka-green); font-size: 1.3rem; font-weight: 900; cursor: pointer; 
-  z-index: 50 !important; /* Asegura que esté por encima de las tarjetas */
-  display: flex; align-items: center; justify-content: center; 
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transition: all 0.25s ease; padding: 0; line-height: 1; 
+  width: 46px !important; 
+  height: 46px !important; 
+  border-radius: 50% !important; 
+  background: #ffffff !important; 
+  border: 2px solid var(--tinka-green) !important; 
+  color: var(--tinka-green) !important; 
+  font-size: 1.5rem !important; 
+  cursor: pointer !important; 
+  z-index: 999 !important; 
+  display: flex !important; 
+  align-items: center !important; 
+  justify-content: center !important; 
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important; 
+  padding: 0 !important; 
 }
-.arrow-btn-sorteos:hover { 
-  background: var(--tinka-red); color: white; border-color: var(--tinka-red); 
-  transform: translateY(-50%) scale(1.08) !important; box-shadow: 0 6px 18px rgba(211, 17, 69, 0.35); 
-}
-.arrow-btn-sorteos:active { transform: translateY(-50%) scale(0.96) !important; }
-.arrow-btn-sorteos-left  { left: 8px !important; }
-.arrow-btn-sorteos-right { right: 8px !important; }
-@media (max-width: 700px) { .arrow-btn-sorteos { display: none; } }
 
-.grid-sorteos { display: flex; gap: 1.5rem; width: max-content; will-change: transform; min-height: 300px; }
-.card-sorteo { 
-  width: calc(50vw - 3rem); max-width: 400px; min-width: 280px; flex: 0 0 auto; 
-  background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
-  transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; border: 2px solid #e0e0e0; 
+.arrow-btn-sorteos:hover { 
+  background: var(--tinka-green) !important; 
+  color: #ffffff !important; 
 }
+
+.arrow-btn-sorteos-left  { left: 5px !important; }
+.arrow-btn-sorteos-right { right: 5px !important; }
+
+@media (max-width: 700px) { .arrow-btn-sorteos { display: none !important; } }
+
+.grid-sorteos { 
+  display: flex !important; 
+  gap: 1.5rem !important; 
+  width: max-content !important; 
+  will-change: transform !important; 
+  min-height: 300px !important; 
+}
+
+/* TARJETAS */
+.card-sorteo { width: calc(50vw - 3rem); max-width: 400px; min-width: 280px; flex: 0 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; border: 2px solid #e0e0e0; }
 .card-sorteo:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); border-color: var(--tinka-green); }
 .card-img { width: 100%; height: 160px; object-fit: cover; background: #ddd; }
 .card-content { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
@@ -83,9 +88,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .btn-participar:hover { background: #b00e3a; }
 .btn-participar:disabled { background: #999; cursor: not-allowed; }
 
-/* =========================================
-   PROMOCIONES (COLUMNA DERECHA)
-   ========================================= */
+/* PROMOCIONES (SE MANTIENEN IGUAL) */
 .col-right { width: 320px; flex-shrink: 0; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
 .promos-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #eee; flex-shrink: 0; }
 .promos-header h3 { font-size: 1rem; color: var(--tinka-green); }
@@ -97,7 +100,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .promo-card img { width: 100%; height: 100%; object-fit: contain; object-position: center; background-color: #ffffff; padding: 5px; display: block; }
 .promo-fecha { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(0, 0, 0, 0.6); color: white; padding: 0.3rem; text-align: center; font-size: 0.75rem; font-weight: bold; z-index: 2; }
 
-/* El resto de tus estilos de modales y formularios se mantienen intactos */
+/* MODALES Y FORMULARIOS */
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; }
 .modal-content { background: white; width: 100%; max-width: 500px; padding: 2rem; border-radius: 12px; position: relative; max-height: 90vh; overflow-y: auto; }
 .btn-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; }

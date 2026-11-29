@@ -1,4 +1,4 @@
-import { PROMO_SPEED, PROMO_VISIBLE } from './sorteos-state.js';
+import { state } from './sorteos-state.js';
 
 let promosBase = [];
 let trackOffset = 0;
@@ -6,7 +6,8 @@ let trackVuelta = 0;
 let promosRaf = null;
 let promosPaused = false;
 let promosLastTs = null;
-const SPEED = PROMO_SPEED || 30;
+const SPEED = 30; // Velocidad fija
+const VISIBLES = 3; // Cuántas promos se ven a la vez
 
 export function inicializarPromos(promos) {
   const viewport = document.getElementById('promos-viewport');
@@ -20,7 +21,7 @@ export function inicializarPromos(promos) {
   }
 
   let base = promosBase.slice();
-  while (base.length < (PROMO_VISIBLE || 3)) base = base.concat(promosBase);
+  while (base.length < VISIBLES) base = base.concat(promosBase);
   const lista = base.concat(base);
 
   track.innerHTML = lista.map(p =>
@@ -36,7 +37,7 @@ export function inicializarPromos(promos) {
   setTimeout(() => { 
     ajustarPromos(); 
     iniciarPromosLoop(); 
-  }, 300);
+  }, 500);
 }
 
 export function ajustarPromos() {
@@ -47,10 +48,9 @@ export function ajustarPromos() {
   const cards = track.querySelectorAll('.promo-card');
   if (!cards.length) return;
 
-  const visibles = PROMO_VISIBLE || 3;
   const H = viewport.clientHeight;
   const gap = parseFloat(getComputedStyle(track).gap) || 12;
-  const cardH = (H - (visibles - 1) * gap) / visibles;
+  const cardH = (H - (VISIBLES - 1) * gap) / VISIBLES;
 
   cards.forEach(c => { c.style.height = cardH + 'px'; });
 

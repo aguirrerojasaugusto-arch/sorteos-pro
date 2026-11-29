@@ -1,4 +1,4 @@
-import { state, SORTEO_SPEED } from './sorteos-state.js';
+import { state } from './sorteos-state.js';
 import { fechaObjetivoLima, fmtRestante } from './sorteos-clock.js';
 
 let sorteosOffset = 0;
@@ -6,7 +6,7 @@ let sorteosVuelta = 0;
 let sorteosRaf = null;
 let sorteosPaused = false;
 let sorteosLastTs = null;
-const SPEED = SORTEO_SPEED || 40; 
+const SPEED = 50; // Velocidad fija de 50 píxeles por segundo
 
 function htmlTarjetas(sorteos) {
   const ahora = Date.now();
@@ -59,25 +59,30 @@ export function renderizarTarjetas() {
 }
 
 export function iniciarAutoScrollLento() { 
-  // ✅ RETRASO para dar tiempo a que el navegador calcule los tamaños
+  // Esperamos medio segundo para que el navegador calcule los anchos de las imágenes
   setTimeout(() => {
     iniciarCintaSorteos(); 
-  }, 300);
+  }, 500);
 }
 
 export function construirCintaSorteos() {
   const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
   const track = document.getElementById('grid-sorteos');
+  
   if (!wrapper || !track || !state.sorteos.length) { 
     sorteosVuelta = 0; 
     return; 
   }
+
   const baseHTML = htmlTarjetas(state.sorteos);
   const gap = parseFloat(getComputedStyle(track).gap) || 24;
   const viewportW = wrapper.clientWidth;
   let unidadHTML = baseHTML;
+  
   track.innerHTML = unidadHTML;
   let unidadW = track.scrollWidth;
+  
+  // Duplicamos las tarjetas hasta que llenen la pantalla
   let guard = 0;
   while (unidadW < viewportW + gap && guard < 12) {
     unidadHTML += baseHTML;
@@ -85,10 +90,14 @@ export function construirCintaSorteos() {
     unidadW = track.scrollWidth;
     guard++;
   }
+  
+  // Duplicamos todo el set para que el scroll infinito no tenga cortes
   track.innerHTML = unidadHTML + unidadHTML;
   sorteosVuelta = unidadW + gap;
+  
   while (sorteosOffset <= -sorteosVuelta) sorteosOffset += sorteosVuelta;
   while (sorteosOffset > 0) sorteosOffset -= sorteosVuelta;
+  
   track.style.transform = `translateX(${sorteosOffset}px)`;
 }
 
@@ -96,6 +105,7 @@ function iniciarCintaSorteos() {
   const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
   const track = document.getElementById('grid-sorteos');
   if (!wrapper || !track) return;
+  
   if (sorteosRaf) cancelAnimationFrame(sorteosRaf);
   construirCintaSorteos();
   
@@ -122,6 +132,7 @@ export function scrollSorteos(direction) {
   const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
   const track = document.getElementById('grid-sorteos');
   if (!wrapper || !track || !sorteosVuelta) return;
+  
   const card = track.querySelector('.card-sorteo');
   if (!card) return;
   

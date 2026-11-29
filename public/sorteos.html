@@ -6,7 +6,8 @@
   <title>Sorteos Disponibles - Juega y Gana</title>
   <link rel="stylesheet" href="/css/main.css" />
   <link rel="stylesheet" href="/css/components.css" />
-  <link rel="stylesheet" href="/css/sorteos.css" />
+  <!-- ✅ El ?v=6 fuerza al navegador a descargar el CSS nuevo -->
+  <link rel="stylesheet" href="/css/sorteos.css?v=6" />
 </head>
 <body>
   <header class="site-header">
@@ -32,11 +33,10 @@
       </div>
     </div>
 
-       <!-- COLUMNA DERECHA: Promociones -->
+    <!-- COLUMNA DERECHA: Promociones -->
     <div class="col-right">
       <div class="promos-header">
         <h3>Promociones</h3>
-        <!-- Botones restaurados para las promos -->
         <div class="arrow-buttons">
           <button onclick="scrollPromos(-1)" title="Subir">⬆</button>
           <button onclick="scrollPromos(1)" title="Bajar">⬇</button>
@@ -46,6 +46,7 @@
         <div class="promos-track" id="promos-track"></div>
       </div>
     </div>
+  </main> <!-- ✅ AQUÍ FALTABA CERRAR EL MAIN -->
 
   <!-- MODAL DE COMPRA -->
   <div id="modal-compra" class="modal-overlay hidden">
@@ -116,7 +117,6 @@
         <button type="submit" class="btn-confirmar">Confirmar Compra</button>
       </form>
 
-      <!-- PANTALLA DE VALIDACIÓN DE PAGO (Oculta al inicio) -->
       <div id="validacion-pago" class="validacion-pago hidden">
         <h3 class="validacion-titulo">⏳ Validando tu pago...</h3>
         
@@ -126,7 +126,6 @@
           <br />(<span id="val-nombre">Artesanía Mariposita</span>)
         </p>
 
-        <!-- ✅ NUEVO: Campo para código de seguridad (AHORA DENTRO DE LA VALIDACIÓN) -->
         <div style="background: #fff; border: 1px solid #ddd; padding: 15px; border-radius: 8px; margin-bottom: 15px; text-align: center;">
           <p style="font-size: 14px; margin-bottom: 10px; font-weight: bold; color: #333;">
             🔑 Ingresa los últimos 3 dígitos de tu constancia Yape:
@@ -152,7 +151,6 @@
           No cierres esta ventana.
         </p>
 
-        <!-- Comprobante OPCIONAL (solo control interno) -->
         <div class="comprobante-opcional" id="comprobante-opcional" style="display: none;">
           <p style="font-size:13px;">📸 <strong>Respaldo Manual:</strong> Sube tu captura si el SMS no llega</p>
           <input type="file" id="inp-comprobante-validacion" accept="image/*" />
@@ -171,6 +169,6 @@
     </div>
   </div>
 
-  <script type="module" src="/js/sorteos.js"></script>
+  <script type="module" src="/js/sorteos.js?v=6"></script>
 </body>
 </html>
