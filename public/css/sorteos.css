@@ -107,13 +107,30 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .success-box li:last-child { border-bottom: none; }
 .hidden { display: none !important; }
 
+/* ==================================================== */
+/* ✅ MEDIA QUERIES CORREGIDAS PARA RESPONSIVIDAD TOTAL */
+/* ==================================================== */
+
 @media (max-width: 900px) {
   .main-container { flex-direction: column; }
   .col-right { width: 100%; height: auto; }
   .promos-viewport { height: 480px; }
-  .card-sorteo { width: 85vw; max-width: none; }
+  
+  /* Ajustamos la tarjeta para que encaje perfecto entre las flechas */
+  .card-sorteo { 
+    width: calc(100vw - 140px); /* Descuenta espacio para las 2 flechas y márgenes */
+    min-width: 220px; 
+    max-width: 350px;
+  }
+  
+  .card-img { height: 140px; } /* Imagen un poco más baja en celular */
 }
+
 @media (max-width: 500px) {
   .form-row { flex-direction: column; gap: 15px; }
   .modal-content { padding: 1.2rem; }
+  .card-sorteo { width: calc(100vw - 130px); } /* Ajuste fino para pantallas pequeñas */
+  .card-content { padding: 1rem; }
+  .card-title { font-size: 1.1rem; }
+  .card-pozo { font-size: 1rem; }
 }
