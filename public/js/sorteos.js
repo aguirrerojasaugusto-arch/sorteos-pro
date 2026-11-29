@@ -1,84 +1,291 @@
-import { state } from './modules/sorteos-state.js';
-import { iniciarContadores } from './modules/sorteos-clock.js';
-import { inicializarBusquedaDNI } from './modules/sorteos-dni.js';
-import { inicializarBanner } from './modules/sorteos-banner.js';
-import { inicializarPromos, scrollPromos, ajustarPromos } from './modules/sorteos-promos.js';
-import { renderizarTarjetas, iniciarAutoScrollLento, scrollSorteos, construirCintaSorteos } from './modules/sorteos-carrusel.js';
-import { abrirModal, cerrarModal, cambiarCantidad, actualizarTotal } from './modules/sorteos-modal.js';
-import { inicializarCompra, comprarTickets } from './modules/sorteos-compra.js';
+// public/js/sorteos.js
+const state = {
+  sorteos: [],
+  config: {},
+  sorteoActual: null,
+  pagoToken: null,
+  pollInterval: null
+};
 
-// ✅ Exponer funciones al window para que el HTML las encuentre
-window.abrirModal = abrirModal;
-window.cerrarModal = cerrarModal;
-window.cambiarCantidad = cambiarCantidad;
-window.actualizarTotal = actualizarTotal; // <-- CORREGIDO: Faltaba esta línea
-window.scrollPromos = scrollPromos;
-window.scrollSorteos = scrollSorteos;
-window.comprarTickets = comprarTickets;
-
-/* ============================================================
-   ✅ FUNCIÓN PRINCIPAL: Cargar datos del backend
-   ============================================================ */
+// 1. Cargar Datos del Backend
 async function cargarDatos() {
   try {
-    console.log('🔄 Cargando datos del backend...');
-    // Evitamos el caché con el timestamp
     const res = await fetch('/api/public/bootstrap?t=' + Date.now());
     const data = await res.json();
-    console.log('📦 Datos recibidos:', data);
-
     state.sorteos = data.sorteos || [];
     state.config = data.config || {};
 
-    let bannersA_Mostrar = [];
-    if (data.banners && data.banners.length > 0) {
-      bannersA_Mostrar = data.banners;
-    } else {
-      bannersA_Mostrar = state.sorteos
-        .filter(s => s.banner_lateral)
-        .map(s => ({ url_imagen: s.banner_lateral }));
+    // Renderizar Banner (Simplificado)
+    const bannerCont = document.getElementById('banner-rotativo');
+    if (bannerCont && data.banners && data.banners.length > 0) {
+      bannerCont.innerHTML = `<img src="${data.banners[0].url_imagen}" style="width:100%; height:100%; object-fit:contain;">`;
     }
-    
-    console.log('🖼️ Banners a mostrar:', bannersA_Mostrar.length);
-    console.log('📢 Promos recibidas:', data.promos_laterales?.length || 0);
 
-    // 🔍 VALIDACIÓN DE CONTENEDORES EN EL DOM
-    // Esto te ayudará a saber si falta un div en tu HTML
-    if (!document.querySelector('.banner-rotativo')) console.warn('⚠️ No se encontró el contenedor HTML: .banner-rotativo');
-    if (!document.querySelector('.promos-track')) console.warn('⚠️ No se encontró el contenedor HTML: .promos-track');
-    if (!document.querySelector('.grid-sorteos')) console.warn('⚠️ No se encontró el contenedor HTML: .grid-sorteos');
+    // Renderizar Promos Laterales (Simplificado)
+    const promosTrack = document.getElementById('promos-track');
+    if (promosTrack && data.promos_laterales) {
+      promosTrack.innerHTML = data.promos_laterales.map(p => `
+        <div class="promo-card" style="margin-bottom: 10px;">
+          <img src="${p.url_imagen}">
+          <div class="promo-fecha">${p.fecha || ''}</div>
+        </div>
+      `).join('');
+    }
 
-    // Ejecutar renderizados
-    inicializarBanner(bannersA_Mostrar);
-    inicializarPromos(data.promos_laterales || []);
     renderizarTarjetas();
-    iniciarAutoScrollLento();
-    iniciarContadores();
-    inicializarBusquedaDNI();
-    inicializarCompra();
-
-    console.log('✅ Datos cargados correctamente');
   } catch (e) {
     console.error('❌ Error al cargar datos:', e);
   }
 }
 
-/* ============================================================
-   ✅ Event listener para resize
-   ============================================================ */
-window.addEventListener('resize', () => {
-  const viewport = document.getElementById('promos-viewport');
-  if (viewport && viewport.querySelector('.promo-card')) ajustarPromos();
+// 2. Renderizar Tarjetas de Sorteos
+function renderizarTarjetas() {
+  const grid = document.getElementById('grid-sorteos');
+  if (!grid) return;
+  grid.innerHTML = '';
   
-  const ws = document.querySelector('.carrusel-sorteos-wrapper');
-  if (ws && ws.querySelector('.card-sorteo')) {
-    construirCintaSorteos();
+  state.sorteos.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'card-sorteo';
+    const fecha = s.fecha_sorteo ? new Date(s.fecha_sorteo).toLocaleDateString('es-PE') : 'Próximamente';
+    
+    card.innerHTML = `
+      ${s.imagen ? `<img src="${s.imagen}" class="card-img" alt="${s.nombre}">` : '<div class="card-img" style="background:#eee;"></div>'}
+      <div class="card-content">
+        <h3 class="card-title">${s.nombre}</h3>
+        <div class="card-pozo">${s.premio_descripcion || s.subtitulo || ''}</div>
+        <div class="card-precio">Cierra: ${fecha}<br>Ticket: S/ ${s.precio_jugada}</div>
+        <button class="btn-participar" onclick="abrirModal(${s.id})">Participar</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// 3. Abrir Modal (Botón Participar)
+window.abrirModal = function(id) {
+  state.sorteoActual = state.sorteos.find(s => s.id === id);
+  if (!state.sorteoActual) return;
+  
+  document.getElementById('modal-titulo').textContent = `Participar: ${state.sorteoActual.nombre}`;
+  document.getElementById('precio-unitario').textContent = state.sorteoActual.precio_jugada;
+  document.getElementById('inp-cantidad').value = 1;
+  actualizarTotal();
+
+  // Limpiar form
+  document.getElementById('inp-dni').value = '';
+  document.getElementById('inp-celular').value = '';
+  document.getElementById('inp-nombres').value = '';
+  document.getElementById('inp-apellidos').value = '';
+  document.getElementById('dni-status').textContent = '';
+  
+  // Reset UI
+  document.getElementById('form-compra').classList.remove('hidden');
+  document.getElementById('validacion-pago').classList.add('hidden');
+  document.getElementById('resultado-compra').classList.add('hidden');
+  
+  document.getElementById('modal-compra').classList.remove('hidden');
+  document.getElementById('modal-compra').classList.add('active');
+};
+
+window.cerrarModalCompra = function() {
+  document.getElementById('modal-compra').classList.add('hidden');
+  document.getElementById('modal-compra').classList.remove('active');
+  if (state.pollInterval) clearInterval(state.pollInterval);
+};
+
+// 4. Controles de cantidad
+document.getElementById('btn-menos')?.addEventListener('click', () => {
+  const inp = document.getElementById('inp-cantidad');
+  if (inp.value > 1) { inp.value--; actualizarTotal(); }
+});
+document.getElementById('btn-mas')?.addEventListener('click', () => {
+  const inp = document.getElementById('inp-cantidad');
+  if (inp.value < 20) { inp.value++; actualizarTotal(); }
+});
+
+function actualizarTotal() {
+  if (!state.sorteoActual) return;
+  const cant = Number(document.getElementById('inp-cantidad').value);
+  const total = (state.sorteoActual.precio_jugada * cant).toFixed(2);
+  document.getElementById('total-amount').textContent = total;
+}
+
+// 5. Autocompletado por DNI
+let dniTimer;
+document.getElementById('inp-dni')?.addEventListener('input', (e) => {
+  const dni = e.target.value.trim();
+  const status = document.getElementById('dni-status');
+  if (dni.length < 8) {
+    status.textContent = '';
+    status.className = 'status-badge';
+    return;
+  }
+  
+  status.textContent = 'Buscando...';
+  status.className = 'status-badge buscando';
+  
+  clearTimeout(dniTimer);
+  dniTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(`/api/public/cliente/${dni}`);
+      const data = await res.json();
+      if (data.encontrado) {
+        document.getElementById('inp-nombres').value = data.datos.nombres || '';
+        document.getElementById('inp-apellidos').value = data.datos.apellidos || '';
+        document.getElementById('inp-celular').value = data.datos.celular || '';
+        document.getElementById('inp-departamento').value = data.datos.departamento || '';
+        status.textContent = '✓ Registrado';
+        status.className = 'status-badge encontrado';
+      } else {
+        status.textContent = '✗ Nuevo';
+        status.className = 'status-badge nuevo';
+      }
+    } catch {
+      status.textContent = 'Error';
+      status.className = 'status-badge';
+    }
+  }, 500);
+});
+
+// 6. Submit Form (Crear Pago Pendiente)
+document.getElementById('form-compra')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.querySelector('.btn-confirmar');
+  btn.disabled = true;
+  btn.textContent = 'Procesando...';
+
+  const body = {
+    sorteo_id: state.sorteoActual.id,
+    cliente_dni: document.getElementById('inp-dni').value.trim(),
+    cliente_nombre: `${document.getElementById('inp-nombres').value.trim()} ${document.getElementById('inp-apellidos').value.trim()}`.trim(),
+    cliente_telefono: document.getElementById('inp-celular').value.trim(),
+    cliente_departamento: document.getElementById('inp-departamento').value,
+    cantidad_tickets: Number(document.getElementById('inp-cantidad').value),
+    cantidad_sorteos: 1
+  };
+
+  try {
+    const res = await fetch('/api/public/pago-pendiente', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+
+    state.pagoToken = data.token;
+    
+    // Pasar a la pantalla de validación
+    document.getElementById('form-compra').classList.add('hidden');
+    document.getElementById('validacion-pago').classList.remove('hidden');
+    
+    // Pintar los datos mágicos (con centavos random)
+    document.getElementById('val-total').textContent = data.monto_total.toFixed(2);
+    document.getElementById('val-numero').textContent = data.yape_numero;
+    document.getElementById('val-nombre').textContent = data.yape_titular;
+
+    iniciarPolling(data.expira_en);
+  } catch (err) {
+    alert(err.message || 'Error al iniciar compra');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Confirmar Compra';
   }
 });
 
-/* ============================================================
-   ✅ Iniciar aplicación
-   ============================================================ */
-document.addEventListener('DOMContentLoaded', () => {
-  cargarDatos();
+// 7. Polling y Temporizador (Cada 3 segundos)
+function iniciarPolling(expiraEn) {
+  const tiempoEl = document.getElementById('val-tiempo');
+  const estadoEl = document.getElementById('val-estado');
+  let expiraTs = new Date(expiraEn.replace(' ', 'T') + 'Z').getTime();
+  
+  state.pollInterval = setInterval(async () => {
+    // Reloj en pantalla
+    const restante = Math.max(0, expiraTs - Date.now());
+    const min = Math.floor(restante / 60000);
+    const seg = Math.floor((restante % 60000) / 1000);
+    tiempoEl.textContent = `${min.toString().padStart(2, '0')}:${seg.toString().padStart(2, '0')}`;
+
+    if (restante <= 0) {
+      clearInterval(state.pollInterval);
+      estadoEl.textContent = '❌ El tiempo expiró. Intenta de nuevo.';
+      estadoEl.style.color = 'red';
+      return;
+    }
+
+    // Preguntar al backend si el SMS ya llegó
+    try {
+      const res = await fetch(`/api/public/pago-pendiente/${state.pagoToken}/status`);
+      const data = await res.json();
+      
+      if (data.estado === 'validado') {
+        clearInterval(state.pollInterval);
+        mostrarExito(data.tickets);
+      }
+    } catch (err) {
+      console.log('Polling error...', err);
+    }
+  }, 3000);
+}
+
+// 8. Subir Comprobante (Opcional)
+document.getElementById('btn-subir-comprobante')?.addEventListener('click', async () => {
+  const fileInput = document.getElementById('inp-comprobante-validacion');
+  const statusEl = document.getElementById('comprobante-status');
+  if (!fileInput.files[0]) {
+    statusEl.textContent = '⚠️ Selecciona un archivo primero';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('comprobante', fileInput.files[0]);
+
+  statusEl.textContent = '⏳ Subiendo...';
+  statusEl.style.color = 'orange';
+
+  try {
+    const res = await fetch(`/api/public/pago-pendiente/${state.pagoToken}/comprobante`, {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    
+    statusEl.textContent = '✅ Comprobante subido. Esperando SMS...';
+    statusEl.style.color = 'green';
+  } catch (err) {
+    statusEl.textContent = '❌ ' + err.message;
+    statusEl.style.color = 'red';
+  }
 });
+
+// 9. Pantalla Verde de Éxito
+function mostrarExito(tickets) {
+  document.getElementById('validacion-pago').classList.add('hidden');
+  const resDiv = document.getElementById('resultado-compra');
+  resDiv.classList.remove('hidden');
+  
+  let ticketsHtml = tickets.map(t => `<li><strong>Ticket:</strong> ${t.codigo_ticket}</li>`).join('');
+  
+  resDiv.innerHTML = `
+    <div style="text-align:center; padding: 20px;">
+      <h2 style="color: #007B4B; font-size: 2rem;">✅ ¡Pago Confirmado!</h2>
+      <p>Tu compra ha sido validada exitosamente por el sistema.</p>
+      <div style="background: #f0f0f0; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: left;">
+        <h3>Tus tickets:</h3>
+        <ul>${ticketsHtml}</ul>
+      </div>
+      <button class="btn-confirmar" onclick="cerrarModalCompra()" style="margin-top: 15px; background: #007B4B;">Cerrar</button>
+    </div>
+  `;
+}
+
+// 10. Mover las flechas del carrusel
+window.scrollSorteos = function(dir) {
+  const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
+  if (wrapper) wrapper.scrollBy({ left: dir * 300, behavior: 'smooth' });
+};
+
+// Iniciar todo
+document.addEventListener('DOMContentLoaded', cargarDatos);

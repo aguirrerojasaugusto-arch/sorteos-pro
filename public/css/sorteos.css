@@ -25,7 +25,18 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 .section-title { font-size: 1.2rem; color: var(--tinka-green); border-left: 4px solid var(--tinka-red); padding-left: 10px; margin-top: 1rem; }
 
 /* Carrusel de Sorteos */
-.carrusel-sorteos-wrapper { width: 100%; overflow: hidden; position: relative; padding: 1rem 0; scrollbar-width: none; -ms-overflow-style: none; min-height: 350px; /* Añadido para evitar colapso */ }
+/* ✅ BLOQUE CORREGIDO ✅ */
+.carrusel-sorteos-wrapper { 
+  width: 100%; 
+  overflow-x: auto; /* ✅ Cambiado para permitir el scroll que usa el JS */
+  overflow-y: hidden;
+  position: relative; 
+  padding: 1rem 60px; /* ✅ 60px a los lados: las flechas flotan aquí y no pisan las tarjetas */
+  scrollbar-width: none; 
+  -ms-overflow-style: none; 
+  min-height: 350px; 
+  scroll-behavior: smooth;
+}
 .carrusel-sorteos-wrapper::-webkit-scrollbar { display: none; }
 .arrow-btn-sorteos { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.08); color: var(--tinka-green); font-size: 1.3rem; font-weight: 900; cursor: pointer; z-index: 20; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transition: all 0.25s ease; padding: 0; line-height: 1; }
 .arrow-btn-sorteos:hover { background: var(--tinka-red); color: white; border-color: var(--tinka-red); transform: translateY(-50%) scale(1.08); box-shadow: 0 6px 18px rgba(211, 17, 69, 0.35); }
