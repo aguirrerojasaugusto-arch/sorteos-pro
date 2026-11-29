@@ -525,6 +525,12 @@ body.kino-theme {
   box-shadow: 0 8px 18px rgba(211, 17, 69, 0.35);
 }
 
+/* ✅ NUEVO: Estilo específico para el hover del botón de WhatsApp */
+.social-icon.whatsapp:hover {
+  background: #25D366; /* Color oficial de WhatsApp */
+  box-shadow: 0 8px 18px rgba(37, 211, 102, 0.35);
+}
+
 .footer-legal {
   font-size: 0.85rem;
   color: var(--kino-muted);
