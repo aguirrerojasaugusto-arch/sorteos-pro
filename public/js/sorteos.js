@@ -16,9 +16,18 @@ async function cargarDatos() {
     state.config = data.config || {};
 
     // Renderizar Banner (Simplificado)
+   // ✅ BLOQUE CORREGIDO ✅
+    // Renderizar Banner (Con imagen por defecto si falla)
     const bannerCont = document.getElementById('banner-rotativo');
-    if (bannerCont && data.banners && data.banners.length > 0) {
-      bannerCont.innerHTML = `<img src="${data.banners[0].url_imagen}" style="width:100%; height:100%; object-fit:contain;">`;
+    if (bannerCont) {
+      if (data.banners && data.banners.length > 0) {
+        bannerCont.innerHTML = `<img src="${data.banners[0].url_imagen}" style="width:100%; height:100%; object-fit:contain;">`;
+      } else if (state.sorteos.length > 0 && state.sorteos[0].imagen) {
+        // Si no hay banners, usar la imagen del primer sorteo
+        bannerCont.innerHTML = `<img src="${state.sorteos[0].imagen}" style="width:100%; height:100%; object-fit:contain;">`;
+      } else {
+        bannerCont.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;">Sin banners disponibles</div>`;
+      }
     }
 
     // Renderizar Promos Laterales (Simplificado)
@@ -63,6 +72,7 @@ function renderizarTarjetas() {
 }
 
 // 3. Abrir Modal (Botón Participar)
+// ✅ BLOQUE CORREGIDO ✅
 window.abrirModal = function(id) {
   state.sorteoActual = state.sorteos.find(s => s.id === id);
   if (!state.sorteoActual) return;
@@ -72,12 +82,17 @@ window.abrirModal = function(id) {
   document.getElementById('inp-cantidad').value = 1;
   actualizarTotal();
 
+  // ✅ ARREGLO: Llenar los datos de Yape en las instrucciones
+  document.getElementById('pago-numero').textContent = state.config?.yape_numero || '993 897 647';
+  document.getElementById('pago-nombre').textContent = state.config?.yape_titular || 'Artesanía Mariposita';
+
   // Limpiar form
   document.getElementById('inp-dni').value = '';
   document.getElementById('inp-celular').value = '';
   document.getElementById('inp-nombres').value = '';
   document.getElementById('inp-apellidos').value = '';
   document.getElementById('dni-status').textContent = '';
+  document.getElementById('dni-status').className = 'status-badge';
   
   // Reset UI
   document.getElementById('form-compra').classList.remove('hidden');
