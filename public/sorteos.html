@@ -144,14 +144,14 @@
           No cierres esta ventana.
         </p>
 
-        <!-- ✅ Comprobante OPCIONAL (solo control interno) -->
-        <div class="comprobante-opcional">
-          <p style="font-size:13px;">📸 <strong>Opcional:</strong> Sube tu comprobante para control interno</p>
+                <!-- ✅ Comprobante OPCIONAL (solo control interno) -->
+        <div class="comprobante-opcional" id="comprobante-opcional" style="display: none;">
+          <p style="font-size:13px;">📸 <strong>Respaldo Manual:</strong> Sube tu captura si el SMS no llega</p>
           <input type="file" id="inp-comprobante-validacion" accept="image/*" />
-          <button type="button" id="btn-subir-comprobante" class="btn-subir-comprobante">📤 Subir Comprobante</button>
+          <button type="button" id="btn-subir-comprobante" class="btn-subir-comprobante">📤 Subir Captura</button>
           <p id="comprobante-status" class="comprobante-status"></p>
         </div>
-
+        
         <div class="validacion-tiempo">
           <p>Tiempo restante: <strong id="val-tiempo">10:00</strong></p>
         </div>

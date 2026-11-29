@@ -232,14 +232,9 @@ router.get('/consultar-tickets', async (req, res) => {
 // ============================================================
 // ✅ NUEVO FLUJO: PAGO CON YAPE + VALIDACIÓN POR CÓDIGO DE 3 DÍGITOS
 // ============================================================
-const PAGO_EXPIRA_MIN = 10; // ✅ Cambiado de 15 a 10 minutos según el diagrama
+const PAGO_EXPIRA_MIN = 10; 
 const YAPE_NUMERO_DEFAULT = '993 897 647';
 const MAX_INTENTOS_CODIGO = 3;
-
-// ⚠️ DEPRECATED: Se mantiene por compatibilidad pero ya NO se usa
-function centavosAleatorios() {
-  return Math.floor(Math.random() * 99) + 1;
-}
 
 function generarJugadasAleatorias(sorteo, cantidad) {
   const out = [];
@@ -264,7 +259,7 @@ function extraerMontoDeSMS(texto) {
   return isNaN(n) ? null : +n.toFixed(2);
 }
 
-// ✅ NUEVO: Extrae código de operación del SMS y devuelve los últimos 3 dígitos
+// ✅ Extrae código de operación del SMS y devuelve los últimos 3 dígitos
 function extraerCodigoOperacion(texto) {
   if (!texto) return null;
   const t = String(texto);
@@ -293,7 +288,6 @@ async function calcularBase({ sorteo, jugadas, cantidadSorteos, siOSi, boliyapaN
 
 // ------------------------------------------------------------
 // POST /api/public/pago-pendiente
-// ✅ MODIFICADO: Ahora usa MONTO EXACTO (sin centavos aleatorios)
 // ------------------------------------------------------------
 router.post('/pago-pendiente', async (req, res) => {
   try {
@@ -348,7 +342,6 @@ router.post('/pago-pendiente', async (req, res) => {
     const expiraEn = new Date(Date.now() + PAGO_EXPIRA_MIN * 60 * 1000)
       .toISOString().slice(0, 19).replace('T', ' ');
 
-    // ✅ MONTO EXACTO: ya NO usamos centavos aleatorios
     const montoExacto = base;
 
     const insert = await db.execute({
@@ -421,11 +414,18 @@ router.post('/pago-pendiente/:token/comprobante', upload.single('comprobante'), 
 
     await db.execute({
       sql: `UPDATE pagos_pendientes
-            SET estado='comprobante_subido', comprobante_url=?
+            SET estado='revision_manual',
+                estado_verificacion='REVISION_MANUAL',
+                comprobante_url=?
             WHERE id=?`,
       args: [req.file.path, row.id]
     });
-    res.json({ ok: true, estado: 'comprobante_subido', comprobante_url: req.file.path });
+    
+    if (typeof enviarAlertaWhatsApp === 'function') {
+      await enviarAlertaWhatsApp(row, req.file.path).catch(err => console.warn(err.message));
+    }
+
+    res.json({ ok: true, estado: 'revision_manual', comprobante_url: req.file.path });
   } catch (e) {
     console.error('Error en /pago-pendiente/:token/comprobante:', e);
     res.status(400).json({ error: safeMsg(e) });
@@ -433,7 +433,7 @@ router.post('/pago-pendiente/:token/comprobante', upload.single('comprobante'), 
 });
 
 // ------------------------------------------------------------
-// ✅ NUEVO: POST /api/public/pago-pendiente/:token/codigo
+// ✅ POST /api/public/pago-pendiente/:token/codigo
 // El cliente ingresa los 3 dígitos de la constancia Yape
 // ------------------------------------------------------------
 router.post('/pago-pendiente/:token/codigo', async (req, res) => {
@@ -512,7 +512,7 @@ router.post('/pago-pendiente/:token/codigo', async (req, res) => {
 });
 
 // ------------------------------------------------------------
-// ✅ NUEVO: POST /api/public/pago-pendiente/:token/captura
+// ✅ POST /api/public/pago-pendiente/:token/captura
 // Plan de respaldo: cliente sube captura → REVISION_MANUAL
 // ------------------------------------------------------------
 router.post('/pago-pendiente/:token/captura', upload.single('captura'), async (req, res) => {
@@ -556,7 +556,6 @@ router.post('/pago-pendiente/:token/captura', upload.single('captura'), async (r
 
 // ------------------------------------------------------------
 // GET /api/public/pago-pendiente/:token/status
-// ✅ MODIFICADO: incluye nuevos campos de estado_verificacion
 // ------------------------------------------------------------
 router.get('/pago-pendiente/:token/status', async (req, res) => {
   try {
@@ -601,7 +600,6 @@ router.get('/pago-pendiente/:token/status', async (req, res) => {
 
 // ------------------------------------------------------------
 // POST /api/public/yape/sms-webhook
-// ✅ MODIFICADO: cruce bidireccional con código de 3 dígitos
 // ------------------------------------------------------------
 router.post(
   '/yape/sms-webhook',
@@ -643,7 +641,6 @@ router.post(
         console.warn(`⚠️ SMS sin código de operación detectable: "${texto.slice(0, 120)}"`);
       }
 
-      // --- Guardar en pagos_recibidos ---
       const insertRec = await db.execute({
         sql: `INSERT INTO pagos_recibidos (monto, codigo_operacion, codigo_3d, sms_texto, estado)
               VALUES (?, ?, ?, ?, 'LIBRE')
@@ -652,7 +649,6 @@ router.post(
       });
       const rec = insertRec.rows[0];
 
-      // --- CRUCE BIDIRECCIONAL ---
       let matched = null;
       if (codigoInfo?.tresDigitos) {
         const matchB = await db.execute({
@@ -691,7 +687,6 @@ router.post(
         return res.json({ matched: false, monto, codigo_3d: codigoInfo?.tresDigitos, pago_recibido_id: rec.id });
       }
 
-      // ✅ Si el pago ya está validado (aprobación manual previa), marcar SMS como CONCILIADO_MANUALMENTE
       if (matched.estado === 'validado') {
         await db.execute({
           sql: `UPDATE pagos_recibidos SET estado='CONCILIADO_MANUALMENTE', pago_pendiente_id=? WHERE id=?`,
@@ -785,6 +780,7 @@ router.post('/pago-pendiente/:token/rechazar', async (req, res) => {
     console.log(`❌ Pago #${row.id} rechazado por ${operador || 'admin'}: ${motivo}`);
     res.json({ ok: true, estado: 'rechazado' });
   } catch (e) {
+    // ✅ AQUÍ ESTABA EL ERROR DE TIPEO, YA FUE CORREGIDO
     console.error('Error en rechazar:', e);
     res.status(500).json({ error: safeMsg(e) });
   }

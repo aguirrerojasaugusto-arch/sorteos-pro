@@ -215,8 +215,10 @@ function iniciarPolling(expiraEn) {
   const estadoEl = document.getElementById('val-estado');
   let expiraTs = new Date(expiraEn.replace(' ', 'T') + 'Z').getTime();
   
+  let inicioTs = Date.now();
+  let isManualEnabled = false;
+
   state.pollInterval = setInterval(async () => {
-    // Reloj en pantalla
     const restante = Math.max(0, expiraTs - Date.now());
     const min = Math.floor(restante / 60000);
     const seg = Math.floor((restante % 60000) / 1000);
@@ -229,14 +231,29 @@ function iniciarPolling(expiraEn) {
       return;
     }
 
-    // Preguntar al backend si el SMS ya llegó
+    // ✅ PASO 3 DE LA IMAGEN: Si pasan 30 segundos, habilitar respaldo manual
+    if (Date.now() - inicioTs > 30000 && !isManualEnabled) {
+      isManualEnabled = true;
+      estadoEl.innerHTML = '⚠️ El SMS está tardando. Sube tu captura para validación manual.';
+      estadoEl.style.color = 'orange';
+      document.getElementById('comprobante-opcional').style.display = 'block';
+    }
+
+    // Consultar al backend
     try {
       const res = await fetch(`/api/public/pago-pendiente/${state.pagoToken}/status`);
       const data = await res.json();
       
-      if (data.estado === 'validado') {
+      const estadoUpper = (data.estado || '').toUpperCase();
+      
+      if (estadoUpper === 'VALIDADO' || estadoUpper === 'CONCILIADO_MANUALMENTE') {
         clearInterval(state.pollInterval);
-        mostrarExito(data.tickets);
+        mostrarExito(data.tickets || []);
+      } else if (estadoUpper === 'REVISION_MANUAL') {
+        estadoEl.innerHTML = '🔍 El administrador está revisando tu captura. Espera un momento...';
+        estadoEl.style.color = '#2196f3';
+        // Ocultar el input de subir para que no suba otra vez
+        document.getElementById('comprobante-opcional').style.display = 'none'; 
       }
     } catch (err) {
       console.log('Polling error...', err);
@@ -256,7 +273,7 @@ document.getElementById('btn-subir-comprobante')?.addEventListener('click', asyn
   const formData = new FormData();
   formData.append('comprobante', fileInput.files[0]);
 
-  statusEl.textContent = '⏳ Subiendo...';
+  statusEl.textContent = '⏳ Subiendo captura...';
   statusEl.style.color = 'orange';
 
   try {
@@ -267,8 +284,10 @@ document.getElementById('btn-subir-comprobante')?.addEventListener('click', asyn
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     
-    statusEl.textContent = '✅ Comprobante subido. Esperando SMS...';
+    statusEl.textContent = '✅ Captura enviada. Esperando revisión del administrador.';
     statusEl.style.color = 'green';
+    document.getElementById('inp-comprobante-validacion').disabled = true;
+    document.getElementById('btn-subir-comprobante').style.display = 'none';
   } catch (err) {
     statusEl.textContent = '❌ ' + err.message;
     statusEl.style.color = 'red';

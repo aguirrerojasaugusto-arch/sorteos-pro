@@ -349,3 +349,102 @@ async function emitirTicketPresencial(event) {
     btn.disabled = false;
   }
 }
+/* ============================================================
+   ✅ LÓGICA DE REVISIÓN MANUAL
+   ============================================================ */
+let revisionInterval = null;
+
+async function cargarRevisionManual() {
+  const tbody = document.getElementById('tbody-revision-manual');
+  const emptyState = document.getElementById('revision-empty');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch('/api/admin/pagos/revision-manual');
+    const data = await res.json();
+    const pagos = data.pagos || [];
+
+    // Actualizar el globito rojo del menú lateral
+    const badge = document.getElementById('badge-revision');
+    if (badge) {
+      badge.textContent = pagos.length;
+      badge.style.display = pagos.length > 0 ? 'inline-block' : 'none';
+    }
+
+    if (pagos.length === 0) {
+      tbody.innerHTML = '';
+      if (emptyState) emptyState.style.display = 'block';
+      return;
+    }
+    if (emptyState) emptyState.style.display = 'none';
+
+    tbody.innerHTML = pagos.map(p => {
+      const fecha = new Date(p.creado_en).toLocaleString();
+      return `
+        <tr>
+          <td style="font-size:11px;">${p.token.substring(0, 8)}...</td>
+          <td>${p.cliente_dni}</td>
+          <td>${p.cliente_nombre}</td>
+          <td>${p.cliente_telefono || '-'}</td>
+          <td>${p.sorteo_nombre || '-'}</td>
+          <td style="font-weight:bold; color:#D31145;">S/ ${Number(p.monto_unico).toFixed(2)}</td>
+          <td>${p.codigo_3_digitos || '-'}</td>
+          <td>
+            <button onclick="abrirModalCaptura('${p.token}', '${p.comprobante_url}', '${p.cliente_nombre}', '${p.cliente_dni}', '${p.monto_unico}')" style="padding:4px 8px; background:#007B4B; color:white; border:none; border-radius:4px; cursor:pointer;">Ver Foto</button>
+          </td>
+          <td>${fecha}</td>
+          <td>
+            <button onclick="abrirModalCaptura('${p.token}', '${p.comprobante_url}', '${p.cliente_nombre}', '${p.cliente_dni}', '${p.monto_unico}')" style="padding:4px 8px; background:#FDDD00; color:#333; border:none; border-radius:4px; cursor:pointer; font-weight:bold;">Revisar</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error('Error al cargar revisión manual:', e);
+  }
+}
+
+window.abrirModalCaptura = function(token, url, nombre, dni, monto) {
+  document.getElementById('captura-img').src = url || '';
+  document.getElementById('captura-cliente').textContent = nombre;
+  document.getElementById('captura-dni').textContent = dni;
+  document.getElementById('captura-monto').textContent = `S/ ${Number(monto).toFixed(2)}`;
+  
+  const btnAprobar = document.getElementById('btn-aprobar-captura');
+  const btnRechazar = document.getElementById('btn-rechazar-captura');
+  
+  btnAprobar.onclick = async () => {
+    btnAprobar.disabled = true;
+    btnAprobar.textContent = 'Aprobando...';
+    await fetch(`/api/admin/pagos/${token}/aprobar`, { method: 'POST' });
+    document.getElementById('modal-captura').classList.add('hidden');
+    cargarRevisionManual();
+    alert('✅ Pago aprobado exitosamente. Tickets generados.');
+  };
+
+  btnRechazar.onclick = async () => {
+    btnRechazar.disabled = true;
+    btnRechazar.textContent = 'Rechazando...';
+    await fetch(`/api/admin/pagos/${token}/rechazar`, { method: 'POST' });
+    document.getElementById('modal-captura').classList.add('hidden');
+    cargarRevisionManual();
+    alert('❌ Pago rechazado y números liberados.');
+  };
+
+  btnAprobar.disabled = false;
+  btnRechazar.disabled = false;
+  btnAprobar.textContent = '✅ Aprobar Pago';
+  btnRechazar.textContent = '❌ Rechazar Pago';
+
+  document.getElementById('modal-captura').classList.remove('hidden');
+};
+
+// Enganchar la carga automática cuando el admin entra a la pestaña de ventas
+const oldInitVentas = initVentas;
+window.initVentas = function() {
+  oldInitVentas();
+  cargarRevisionManual();
+  if (revisionInterval) clearInterval(revisionInterval);
+  // Recargar cada 15 segundos para ver si entran nuevos pagos
+  revisionInterval = setInterval(cargarRevisionManual, 15000);
+};

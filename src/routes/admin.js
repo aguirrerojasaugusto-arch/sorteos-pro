@@ -137,27 +137,22 @@ router.get('/usuarios', async (req, res) => {
 });
 
 // ============================================================
-// ✅ NUEVO: Panel de Revisión Manual de Pagos Yape
+// ✅ Panel de Revisión Manual de Pagos Yape
 // ============================================================
 
 // GET /api/admin/pagos/revision-manual
 router.get('/pagos/revision-manual', async (req, res) => {
   try {
-    const pagos = await appRepo.getPagosRevisionManual();
-    res.json({ pagos });
+    const result = await db.execute(`
+      SELECT p.*, s.nombre AS sorteo_nombre
+      FROM pagos_pendientes p
+      LEFT JOIN sorteos s ON s.id = p.sorteo_id
+      WHERE p.estado = 'revision_manual'
+      ORDER BY p.creado_en DESC
+    `);
+    res.json({ pagos: result.rows });
   } catch (e) {
     console.error('❌ Error en /pagos/revision-manual:', e.message);
-    res.status(500).json({ error: e.message });
-  }
-});
-
-// GET /api/admin/pagos/revision-manual/contador
-router.get('/pagos/revision-manual/contador', async (req, res) => {
-  try {
-    const pagos = await appRepo.getPagosRevisionManual();
-    res.json({ count: pagos.length });
-  } catch (e) {
-    console.error('❌ Error en /pagos/revision-manual/contador:', e.message);
     res.status(500).json({ error: e.message });
   }
 });
@@ -166,36 +161,55 @@ router.get('/pagos/revision-manual/contador', async (req, res) => {
 router.post('/pagos/:token/aprobar', async (req, res) => {
   try {
     const { token } = req.params;
-    const { operador } = req.body || {};
-    if (!token) throw new Error('Token requerido');
-
-    const pending = await db.execute({
-      sql: `SELECT * FROM pagos_pendientes WHERE token = ? LIMIT 1`,
-      args: [token]
-    });
-    if (pending.rows.length === 0) return res.status(404).json({ error: 'Pago no encontrado' });
+    const pending = await db.execute({ sql: `SELECT * FROM pagos_pendientes WHERE token = ? LIMIT 1`, args: [token] });
+    if (pending.rows.length === 0) throw new Error('Pago no encontrado');
     const row = pending.rows[0];
 
-    if (row.estado !== 'revision_manual') {
-      return res.status(400).json({ error: `No se puede aprobar: estado actual es '${row.estado}'` });
-    }
+    if (row.estado !== 'revision_manual') throw new Error('El pago no está en revisión manual');
 
-    await sorteoService.validarPagoPendiente(row, 'APROBACION_MANUAL', null);
-    await db.execute({
-      sql: `UPDATE pagos_pendientes SET aprobado_por=?, aprobado_en=datetime('now') WHERE id=?`,
-      args: [operador || 'admin', row.id]
+    // Generar los tickets reales
+    const jugadas = JSON.parse(row.jugadas_json || '[]');
+    const resultado = await sorteoService.comprar({
+      sorteo_id: row.sorteo_id,
+      cliente_nombre: row.cliente_nombre,
+      cliente_dni: row.cliente_dni,
+      telefono: row.cliente_telefono,
+      departamento: row.cliente_departamento,
+      jugadas,
+      cantidad_sorteos: row.cantidad_sorteos || 1,
+      si_o_si: row.si_o_si,
+      boliyapa_numero: row.boliyapa_numero,
+      comprobante_url: row.comprobante_url,
+      total_pagado: row.monto_unico
     });
 
+    const ticketsGenerados = resultado.tickets || [];
+
+    // ✅ Estado: CONCILIADO_MANUALMENTE (según tu imagen)
     await db.execute({
-      sql: `UPDATE pagos_recibidos SET estado='CONCILIADO_MANUALMENTE' WHERE pago_pendiente_id=?`,
-      args: [row.id]
+      sql: `UPDATE pagos_pendientes SET estado='CONCILIADO_MANUALMENTE', validado_en=datetime('now'), tickets_generados_json=?, aprobado_por='admin' WHERE id=?`,
+      args: [JSON.stringify(ticketsGenerados), row.id]
     });
 
-    console.log(`✅ Pago #${row.id} aprobado manualmente por ${operador || 'admin'}`);
-    res.json({ ok: true, estado: 'validado', pago_id: row.id });
+    console.log(`✅ Pago #${row.id} aprobado manualmente por admin`);
+    res.json({ ok: true, estado: 'CONCILIADO_MANUALMENTE' });
   } catch (e) {
-    console.error('❌ Error en aprobar:', e.message);
-    res.status(500).json({ error: e.message });
+    res.status(400).json({ error: e.message });
+  }
+});
+
+// POST /api/admin/pagos/:token/rechazar
+router.post('/pagos/:token/rechazar', async (req, res) => {
+  try {
+    const { token } = req.params;
+    // ✅ Estado: LIBERADO (según tu imagen)
+    await db.execute({
+      sql: `UPDATE pagos_pendientes SET estado='LIBERADO', aprobado_por='admin' WHERE token=?`,
+      args: [token]
+    });
+    res.json({ ok: true, estado: 'LIBERADO' });
+  } catch (e) {
+    res.status(400).json({ error: e.message });
   }
 });
 
