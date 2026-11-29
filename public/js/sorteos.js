@@ -19,10 +19,12 @@ async function cargarDatos() {
     const bannerCont = document.getElementById('banner-rotativo');
     if (bannerCont) {
       if (data.banners && data.banners.length > 0) {
-        bannerCont.innerHTML = `<img src="${data.banners[0].url_imagen}" style="width:100%; height:100%; object-fit:contain;">`;
+        // ✅ ARREGLO: Agregado class="active"
+        bannerCont.innerHTML = `<img src="${data.banners[0].url_imagen}" class="active" style="width:100%; height:100%; object-fit:contain;">`;
       } else if (state.sorteos.length > 0 && state.sorteos[0].imagen) {
         // Si no hay banners, usar la imagen del primer sorteo
-        bannerCont.innerHTML = `<img src="${state.sorteos[0].imagen}" style="width:100%; height:100%; object-fit:contain;">`;
+        // ✅ ARREGLO: Agregado class="active"
+        bannerCont.innerHTML = `<img src="${state.sorteos[0].imagen}" class="active" style="width:100%; height:100%; object-fit:contain;">`;
       } else {
         bannerCont.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#999;">Sin banners disponibles</div>`;
       }
@@ -287,17 +289,17 @@ document.getElementById('btn-subir-comprobante')?.addEventListener('click', asyn
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     
-    statusEl.textContent = '✅ Captura enviada. Esperando revisión del administrador.';
-    statusEl.style.color = 'green';
-    document.getElementById('inp-comprobante-validacion').disabled = true;
-    document.getElementById('btn-subir-comprobante').style.display = 'none';
+    // ✅ Detenemos el polling y mostramos la pantalla de revisión manual
+    if (state.pollInterval) clearInterval(state.pollInterval);
+    mostrarPantallaRevisionManual();
+    
   } catch (err) {
     statusEl.textContent = '❌ ' + err.message;
     statusEl.style.color = 'red';
   }
 });
 
-// 8.5 Validación Manual por Código de 3 Dígitos (NUEVO)
+// 8.5 Validación Manual por Código de 3 Dígitos
 document.getElementById('btn-validar-codigo')?.addEventListener('click', async () => {
   const input = document.getElementById('inp-codigo-3d');
   const btn = document.getElementById('btn-validar-codigo');
@@ -344,7 +346,7 @@ document.getElementById('btn-validar-codigo')?.addEventListener('click', async (
   }
 });
 
-// 9. Pantalla Verde de Éxito
+// 9. Pantalla Verde de Éxito (Validación Automática)
 function mostrarExito(tickets) {
   document.getElementById('validacion-pago').classList.add('hidden');
   const resDiv = document.getElementById('resultado-compra');
@@ -361,6 +363,28 @@ function mostrarExito(tickets) {
         <ul>${ticketsHtml}</ul>
       </div>
       <button class="btn-confirmar" onclick="cerrarModalCompra()" style="margin-top: 15px; background: #007B4B;">Cerrar</button>
+    </div>
+  `;
+}
+
+// ✅ Pantalla para cuando el pago queda en revisión manual (sin esperar 2 horas)
+function mostrarPantallaRevisionManual() {
+  document.getElementById('validacion-pago').classList.add('hidden');
+  const resDiv = document.getElementById('resultado-compra');
+  resDiv.classList.remove('hidden');
+  
+  resDiv.innerHTML = `
+    <div style="text-align:center; padding: 20px;">
+      <h2 style="color: #856404; font-size: 1.8rem;">📋 Pago en Revisión</h2>
+      <p style="margin: 15px 0; color: #333;">Tu comprobante ha sido enviado exitosamente.</p>
+      
+      <div style="background: #fff3cd; padding: 15px; border-radius: 8px; font-size: 14px; border: 1px solid #ffeeba; text-align: left; margin-bottom: 15px;">
+        <p style="margin-bottom: 10px;">Un administrador revisará tu pago a la brevedad (generalmente al finalizar el día).</p>
+        <p><strong>¿Cómo saber si fue aprobado?</strong><br>
+        Ve a la página principal e ingresa tu DNI en el buscador <strong>"Consulta tus Tickets"</strong>. Si tus números ya aparecen ahí, ¡tu compra fue validada!</p>
+      </div>
+      
+      <button class="btn-confirmar" onclick="cerrarModalCompra()" style="margin-top: 15px; background: #333;">Entendido</button>
     </div>
   `;
 }

@@ -25,7 +25,9 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
    CONTENEDOR PRINCIPAL
    ========================================= */
 .main-container { display: flex; max-width: 1200px; margin: 1rem auto 2rem; gap: 1.5rem; padding: 0 1rem; align-items: stretch; }
-.col-left { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+
+/* ✅ ARREGLO: overflow hidden para que no empuje las promociones */
+.col-left { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; width: 100%; overflow: hidden; }
 
 /* Banners */
 .banner-container { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); height: 350px; width: 100%; position: relative; }
@@ -37,8 +39,9 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 /* =========================================
    CARRUSEL DE SORTEOS
    ========================================= */
+/* ✅ ARREGLO: max-width: 100% para que no se salga */
 .carrusel-sorteos-wrapper { 
-  width: 100%; overflow-x: auto; overflow-y: hidden; position: relative; 
+  width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; position: relative; 
   padding: 1rem 60px; scrollbar-width: none; -ms-overflow-style: none; 
   min-height: 350px; scroll-behavior: smooth;
 }
@@ -65,7 +68,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 /* =========================================
    PROMOCIONES (COLUMNA DERECHA)
    ========================================= */
-.col-right { width: 320px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
+.col-right { width: 320px; flex-shrink: 0; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
 .promos-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #eee; flex-shrink: 0; }
 .promos-header h3 { font-size: 1rem; color: var(--tinka-green); }
 .arrow-buttons button { background: var(--tinka-yellow); border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-weight: bold; margin-left: 0.5rem; }
