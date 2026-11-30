@@ -38,7 +38,16 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 /* TARJETAS DE SORTEOS */
 .card-sorteo { width: calc(50vw - 3rem); max-width: 400px; min-width: 280px; flex: 0 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; border: 2px solid #e0e0e0; }
 .card-sorteo:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); border-color: var(--tinka-green); }
-.card-img { width: 100%; height: 160px; object-fit: cover; background: #ddd; }
+
+/* ✅ AQUÍ ESTÁ LA CORRECCIÓN DE LAS IMÁGENES */
+.card-img { 
+  width: 100%; 
+  height: 200px;        /* Aumentamos un poco la altura para que se vea mejor */
+  object-fit: contain;  /* Contiene la imagen completa sin recortarla */
+  background: #f8f9fa;  /* Fondo gris claro por si la imagen es vertical */
+  padding: 6px;         /* Un pequeño margen para que respire */
+}
+
 .card-content { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
 .card-title { font-size: 1.2rem; font-weight: 900; margin-bottom: 0.5rem; color: var(--tinka-green); text-align: center; }
 .card-pozo { font-size: 1.1rem; font-weight: bold; color: #007B4B; margin-bottom: 1rem; text-align: center; }
@@ -123,7 +132,7 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
     max-width: 350px;
   }
   
-  .card-img { height: 140px; } /* Imagen un poco más baja en celular */
+  .card-img { height: 180px; } /* Imagen un poco más baja en celular pero con "contain" */
 }
 
 @media (max-width: 500px) {
