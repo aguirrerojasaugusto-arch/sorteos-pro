@@ -266,6 +266,7 @@ function getSorteoNombre(sorteoId) {
   return sorteo ? sorteo.nombre : `Sorteo #${sorteoId}`;
 }
 
+// ✅ CORREGIDO: Manejo de la ventana modal y sus botones de acción
 function verCaptura(token, cliente, dni, monto, codigo3d, capturaUrl) {
   document.getElementById('captura-img').src = capturaUrl;
   document.getElementById('captura-cliente').textContent = cliente || '-';
@@ -273,13 +274,33 @@ function verCaptura(token, cliente, dni, monto, codigo3d, capturaUrl) {
   document.getElementById('captura-monto').textContent = `S/ ${Number(monto).toFixed(2)}`;
   document.getElementById('captura-codigo').textContent = codigo3d || '-';
 
-  document.getElementById('btn-aprobar-captura').onclick = () => {
-    aprobarPago(token);
-    cerrarModalCaptura();
+  const btnAprobar = document.getElementById('btn-aprobar-captura');
+  const btnRechazar = document.getElementById('btn-rechazar-captura');
+
+  // Limpiamos eventos previos clonando los botones (evita acumulación de eventos)
+  const newBtnAprobar = btnAprobar.cloneNode(true);
+  const newBtnRechazar = btnRechazar.cloneNode(true);
+  btnAprobar.parentNode.replaceChild(newBtnAprobar, btnAprobar);
+  btnRechazar.parentNode.replaceChild(newBtnRechazar, btnRechazar);
+
+  newBtnAprobar.onclick = async () => {
+    const originalText = newBtnAprobar.innerHTML;
+    newBtnAprobar.innerHTML = 'Aprobando...';
+    newBtnAprobar.disabled = true;
+    newBtnRechazar.disabled = true;
+
+    const exito = await aprobarPago(token);
+
+    newBtnAprobar.innerHTML = originalText;
+    newBtnAprobar.disabled = false;
+    newBtnRechazar.disabled = false;
+
+    if (exito) cerrarModalCaptura();
   };
-  document.getElementById('btn-rechazar-captura').onclick = () => {
-    rechazarPago(token);
-    cerrarModalCaptura();
+
+  newBtnRechazar.onclick = async () => {
+    const exito = await rechazarPago(token);
+    if (exito) cerrarModalCaptura();
   };
 
   document.getElementById('modal-captura').classList.remove('hidden');
@@ -289,8 +310,9 @@ function cerrarModalCaptura() {
   document.getElementById('modal-captura').classList.add('hidden');
 }
 
+// ✅ CORREGIDO: Aprobación con actualización optimista del DOM
 async function aprobarPago(token) {
-  if (!confirm('¿Confirmar aprobación de este pago? Se generarán los tickets.')) return;
+  if (!confirm('¿Confirmar aprobación de este pago? Se generarán los tickets.')) return false;
 
   try {
     const res = await fetch(`/api/admin/pagos/${token}/aprobar`, {
@@ -303,22 +325,34 @@ async function aprobarPago(token) {
     });
 
     if (res.ok) {
-      alert('✅ Pago aprobado correctamente. Tickets generados.');
+      alert('✅ Pago aprobado exitosamente. Tickets generados.');
+      
+      // Eliminación optimista: Quitamos la fila de la tabla inmediatamente
+      const filas = document.querySelectorAll('#tbody-revision-manual tr');
+      filas.forEach(fila => {
+        if (fila.innerHTML.includes(token)) fila.remove();
+      });
+
+      // Recargamos la lista en segundo plano para mantener consistencia
       cargarRevisionManual();
       await cargarDatosGlobales();
+      return true;
     } else {
       const err = await res.json().catch(() => ({}));
       alert('❌ Error: ' + (err.error || 'No se pudo aprobar'));
+      return false;
     }
   } catch (e) {
     console.error('Error aprobando pago:', e);
     alert('Error de conexión');
+    return false;
   }
 }
 
+// ✅ CORREGIDO: Rechazo con actualización optimista del DOM
 async function rechazarPago(token) {
   const motivo = prompt('Motivo del rechazo (opcional):');
-  if (motivo === null) return;
+  if (motivo === null) return false;
 
   try {
     const res = await fetch(`/api/admin/pagos/${token}/rechazar`, {
@@ -332,14 +366,24 @@ async function rechazarPago(token) {
 
     if (res.ok) {
       alert('❌ Pago rechazado. Números liberados.');
+      
+      // Eliminación optimista
+      const filas = document.querySelectorAll('#tbody-revision-manual tr');
+      filas.forEach(fila => {
+        if (fila.innerHTML.includes(token)) fila.remove();
+      });
+
       cargarRevisionManual();
+      return true;
     } else {
       const err = await res.json().catch(() => ({}));
       alert('❌ Error: ' + (err.error || 'No se pudo rechazar'));
+      return false;
     }
   } catch (e) {
     console.error('Error rechazando pago:', e);
     alert('Error de conexión');
+    return false;
   }
 }
 
