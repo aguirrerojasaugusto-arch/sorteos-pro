@@ -418,15 +418,21 @@ window.abrirModalCaptura = function(token, url, nombre, dni, monto) {
     btnAprobar.textContent = 'Aprobando...';
     try {
       const res = await fetch(`/api/admin/pagos/${token}/aprobar`, { method: 'POST' });
-      if (!res.ok) throw new Error('Error al aprobar el pago');
+      
+      // ⚠️ CAPTURAMOS EL ERROR DEL SERVIDOR PARA MOSTRARLO EN PANTALLA
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Error desconocido en el servidor');
+      }
       
       document.getElementById('modal-captura').classList.add('hidden');
-      // ⚠️ FIX: Agregado await para esperar a que la tabla se actualice
-      await cargarRevisionManual(); 
-      alert('✅ Pago aprobado exitosamente. Tickets generados.');
+      alert('✅ Pago aprobado exitosamente.');
     } catch (error) {
-      alert('❌ Hubo un error al aprobar: ' + error.message);
+      alert('❌ ATENCIÓN - ERROR AL APROBAR:\n\n' + error.message);
+      document.getElementById('modal-captura').classList.add('hidden');
     } finally {
+      // ⚠️ MAGIA: Recargamos la tabla SIEMPRE (haya error o no) para limpiar la vista
+      await cargarRevisionManual(); 
       btnAprobar.disabled = false;
       btnAprobar.textContent = '✅ Aprobar Pago';
     }
@@ -441,15 +447,17 @@ window.abrirModalCaptura = function(token, url, nombre, dni, monto) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ motivo: 'Rechazado desde panel manual' })
       });
-      if (!res.ok) throw new Error('Error al rechazar el pago');
-      
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Error al rechazar');
+      }
       document.getElementById('modal-captura').classList.add('hidden');
-      // ⚠️ FIX: Agregado await para esperar a que la tabla se actualice
-      await cargarRevisionManual();
       alert('❌ Pago rechazado y números liberados.');
     } catch (error) {
-      alert('❌ Hubo un error al rechazar: ' + error.message);
+      alert('❌ ATENCIÓN - ERROR AL RECHAZAR:\n\n' + error.message);
+      document.getElementById('modal-captura').classList.add('hidden');
     } finally {
+      await cargarRevisionManual();
       btnRechazar.disabled = false;
       btnRechazar.textContent = '❌ Rechazar Pago';
     }
