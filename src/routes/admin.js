@@ -38,8 +38,10 @@ router.post('/config', async (req, res) => {
       brand_name, footer_legal,
       contacto_telefono, contacto_direccion,
       redes_facebook, redes_youtube, redes_tiktok,
-      logo_marca
+      logo_marca,
+      yape_numero, yape_titular // ✅ NUEVOS CAMPOS
     } = req.body;
+    
     if (brand_name !== undefined) await appRepo.updateConfig('brand_name', brand_name);
     if (footer_legal !== undefined) await appRepo.updateConfig('footer_legal', footer_legal);
     if (contacto_telefono !== undefined) await appRepo.updateConfig('contacto_telefono', contacto_telefono);
@@ -48,6 +50,11 @@ router.post('/config', async (req, res) => {
     if (redes_youtube !== undefined) await appRepo.updateConfig('redes_youtube', redes_youtube);
     if (redes_tiktok !== undefined) await appRepo.updateConfig('redes_tiktok', redes_tiktok);
     if (logo_marca !== undefined) await appRepo.updateConfig('logo_marca', logo_marca);
+    
+    // ✅ NUEVO: Guardar Yape
+    if (yape_numero !== undefined) await appRepo.updateConfig('yape_numero', yape_numero);
+    if (yape_titular !== undefined) await appRepo.updateConfig('yape_titular', yape_titular);
+    
     res.json(await appRepo.getConfig());
   } catch (e) {
     console.error('❌ Error en /config:', e.message);

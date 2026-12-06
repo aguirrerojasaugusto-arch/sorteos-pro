@@ -49,16 +49,12 @@ function cambiarVista(viewId, element) {
   };
   document.getElementById('page-title').textContent = titles[viewId] || viewId;
 
-  // ✅ Si cambiamos a banners, reinicializar media por si acaso
   if (viewId === 'banners' && typeof initMedia === 'function') {
     setTimeout(() => initMedia(), 100);
   }
-
-  // ✅ Si cambiamos a revisión manual, cargar datos
   if (viewId === 'revision-manual') {
     cargarRevisionManual();
   }
-
   cerrarSidebar();
 }
 
@@ -137,6 +133,12 @@ async function cargarDatosGlobales() {
   document.getElementById('config-facebook').value = globalData.config.redes_facebook || '';
   document.getElementById('config-youtube').value = globalData.config.redes_youtube || '';
   document.getElementById('config-tiktok').value = globalData.config.redes_tiktok || '';
+
+  // ✅ NUEVO: Cargar Yape
+  const inputYapeNumero = document.getElementById('config-yape-numero');
+  if (inputYapeNumero) inputYapeNumero.value = globalData.config.yape_numero || '';
+  const inputYapeTitular = document.getElementById('config-yape-titular');
+  if (inputYapeTitular) inputYapeTitular.value = globalData.config.yape_titular || '';
 
   if (globalData.bolas_logos) {
     globalData.bolas_logos.forEach(b => {
@@ -708,7 +710,10 @@ async function guardarConfigGlobal() {
     contacto_direccion: document.getElementById('config-direccion').value,
     redes_facebook: document.getElementById('config-facebook').value,
     redes_youtube: document.getElementById('config-youtube').value,
-    redes_tiktok: document.getElementById('config-tiktok').value
+    redes_tiktok: document.getElementById('config-tiktok').value,
+    // ✅ NUEVO: Guardar Yape
+    yape_numero: document.getElementById('config-yape-numero')?.value || '',
+    yape_titular: document.getElementById('config-yape-titular')?.value || ''
   };
   console.log('📤 Enviando a /api/admin/config:', JSON.stringify(body, null, 2));
   try {

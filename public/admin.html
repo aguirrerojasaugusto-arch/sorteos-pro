@@ -87,6 +87,11 @@
               <div class="form-group"><label>Link de Facebook</label><input type="text" id="config-facebook" /></div>
               <div class="form-group"><label>Link de YouTube</label><input type="text" id="config-youtube" /></div>
               <div class="form-group"><label>Link de TikTok</label><input type="text" id="config-tiktok" /></div>
+              
+              <!-- ✅ NUEVOS CAMPOS YAPE -->
+              <div class="form-group"><label>Número de Yape / Plin</label><input type="text" id="config-yape-numero" placeholder="Ej: 999 888 777" /></div>
+              <div class="form-group"><label>Titular de Yape</label><input type="text" id="config-yape-titular" placeholder="Ej: Artesanía Mariposita" /></div>
+              
               <button class="btn-save btn-full" onclick="guardarConfigGlobal()">💾 Guardar Contacto y Redes</button>
             </div>
           </div>
@@ -162,7 +167,7 @@
           <div class="ventas-layout">
             <div class="card">
               <h2>🎫 Venta de Ticket Presencial</h2>
-              <form id="form-venta-presencial" onsubmit="emitirTicketPresencial(event)">
+              <form id="form-venta-presencial">
                 <div class="form-row-inline">
                   <div class="form-group"><label>Sorteo</label><select id="venta-sorteo"></select></div>
                   <div class="form-group"><label>DNI del Cliente</label><input type="text" id="venta-dni" maxlength="8" placeholder="12345678" /><span id="dni-status-admin" class="status-badge"></span></div>
