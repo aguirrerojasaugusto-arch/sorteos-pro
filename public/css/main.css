@@ -10,28 +10,53 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
 
 /* =========================================
-   ✅ FONDO ANIMADO CON TRANSICIÓN SUAVE
+   ✅ FONDO Y TEXTO ANIMADO
    ========================================= */
 body.kino-theme {
-  background-color: var(--kino-bg); /* Color de respaldo */
+  background-color: var(--kino-bg); 
   color: var(--kino-text);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   
-  /* Animación: nombre, duración (40s), curva (suave), repetición (infinita) */
+  /* Animación del fondo */
   animation: cambiarFondoConstante 40s infinite ease-in-out;
 }
 
-/* Los colores basados en tus imágenes, pero en tonos suaves para no opacar el texto */
+/* Colores exactos extraídos de tus imágenes */
 @keyframes cambiarFondoConstante {
-  0%   { background-color: #FDDD00; } /* Amarillo (Original) */
-  20%  { background-color: #81D4FA; } /* Celeste Kinelo */
-  40%  { background-color: #A5D6A7; } /* Verde Granjita */
-  60%  { background-color: #FFCC80; } /* Naranja Video Loterías */
-  80%  { background-color: #CE93D8; } /* Lila Ganagol */
-  100% { background-color: #FDDD00; } /* Vuelve al Amarillo */
+  0%, 100% { background-color: #FDDD00; } /* Amarillo */
+  16.66% { background-color: #0082C8; } /* Azul */
+  33.33% { background-color: #7BB33A; } /* Verde */
+  50% { background-color: #E6A415; } /* Naranja */
+  66.66% { background-color: #009FE3; } /* Celeste */
+  83.33% { background-color: #3F248B; } /* Morado */
 }
+
+/* Animación para textos oscuros (se vuelven blancos en fondos oscuros) */
+@keyframes cambiarTextoConstante {
+  0%, 100% { color: #333333; }
+  16.66%, 33.33% { color: #FFFFFF; }
+  50% { color: #333333; }
+  66.66%, 83.33% { color: #FFFFFF; }
+}
+
+/* Animación para textos verdes (se vuelven blancos en fondos oscuros) */
+@keyframes cambiarVerdeConstante {
+  0%, 100% { color: #007B4B; }
+  16.66%, 33.33% { color: #FFFFFF; }
+  50% { color: #333333; }
+  66.66%, 83.33% { color: #FFFFFF; }
+}
+
+/* Animación para textos grises/muted (se vuelven blancos en fondos oscuros) */
+@keyframes cambiarMutedConstante {
+  0%, 100% { color: #6b6b4f; }
+  16.66%, 33.33% { color: #FFFFFF; }
+  50% { color: #333333; }
+  66.66%, 83.33% { color: #FFFFFF; }
+}
+
 
 .hidden { display: none !important; }
 
@@ -49,7 +74,7 @@ body.kino-theme {
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
-  justify-content: space-between; /* Separa Logo a la izquierda y Contacto a la derecha */
+  justify-content: space-between;
   align-items: center;
   padding: 15px 30px;
   box-sizing: border-box;
@@ -91,15 +116,16 @@ body.kino-theme {
 .brand-name {
   font-size: 1.5rem;
   font-weight: 900;
-  color: var(--kino-green);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  /* ✅ Animación aplicada al nombre de la marca */
+  animation: cambiarVerdeConstante 40s infinite ease-in-out;
 }
 
 .contact-section {
   display: flex;
   flex-direction: column;
-  align-items: flex-end; /* Alinea a la derecha */
+  align-items: flex-end;
   text-align: right;
   gap: 0.35rem;
 }
@@ -111,7 +137,8 @@ body.kino-theme {
   gap: 0.5rem;
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--kino-muted);
+  /* ✅ Animación aplicada a los datos de contacto */
+  animation: cambiarMutedConstante 40s infinite ease-in-out;
 }
 
 .contact-item .icon {
@@ -210,18 +237,15 @@ body.kino-theme {
   display: inline-block;
   text-align: center;
   
-  /* ✅ Aquí se activa el movimiento constante */
   animation: latidoBoton 1.5s infinite ease-in-out;
 }
 
-/* Efecto hover para que crezca más al pasar el mouse */
 .btn-juega-ahora-kino:hover { 
   transform: scale(1.1); 
-  animation-play-state: paused; /* Pausa el latido para que el usuario pueda hacer clic cómodo */
+  animation-play-state: paused; 
   box-shadow: 0 8px 20px rgba(211, 17, 69, 0.6);
 }
 
-/* ✅ Los fotogramas del movimiento */
 @keyframes latidoBoton {
   0% { transform: scale(1); }
   50% { transform: scale(1.05); }
@@ -232,31 +256,26 @@ body.kino-theme {
    3. CARRUSEL INFINITO DE BOLAS (NUEVO)
    ========================================= */
 
-/* El contenedor principal que oculta lo que sale de los bordes */
 .menu-bolas {
   width: 100%;
   overflow: hidden;
-  padding: 25px 0; /* Espacio para que el zoom no se corte */
+  padding: 25px 0; 
   position: relative;
-  /* Efecto de desvanecido en los bordes */
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
-/* La pista que contiene las bolas y se mueve */
 .bolas-track {
   display: flex;
-  gap: 35px; /* Separación entre bolas */
+  gap: 35px; 
   width: max-content;
-  animation: scrollBolas 30s linear infinite; /* Animación infinita */
+  animation: scrollBolas 30s linear infinite; 
 }
 
-/* Cuando el mouse entra a la fila, la animación se pausa */
 .menu-bolas:hover .bolas-track {
   animation-play-state: paused;
 }
 
-/* Estilos de cada bola */
 .bola-logo {
   width: 85px;
   height: 85px;
@@ -280,17 +299,14 @@ body.kino-theme {
   border-radius: 50%;
 }
 
-/* Efecto HOVER: Crece al pasar el mouse */
 .bola-logo:hover {
-  transform: scale(1.3); /* Aumenta el tamaño un 30% */
-  z-index: 10; /* Se pone por encima de las demás */
+  transform: scale(1.3); 
+  z-index: 10; 
   box-shadow: 0 8px 25px rgba(0,0,0,0.3);
 }
 
-/* Animación de desplazamiento */
 @keyframes scrollBolas {
   0% { transform: translateX(0); }
-  /* -50% mueve la mitad del riel. Restamos 17.5px (mitad del gap) para que sea invisible */
   100% { transform: translateX(calc(-50% - 17.5px)); } 
 }
 
@@ -312,8 +328,9 @@ body.kino-theme {
   gap: 0.6rem;
   font-size: 1.25rem;
   font-weight: 900;
-  color: var(--kino-text);
   margin-bottom: 1rem;
+  /* ✅ Animación aplicada al título del buscador */
+  animation: cambiarTextoConstante 40s infinite ease-in-out;
 }
 
 .buscador-wrapper {
@@ -338,7 +355,7 @@ body.kino-theme {
   outline: none;
   background: transparent;
   font-size: 0.95rem;
-  color: var(--kino-text);
+  color: var(--kino-text); /* El texto dentro del input siempre será oscuro */
   padding: 0.7rem 0.5rem;
   min-width: 0;
 }
@@ -548,9 +565,10 @@ body.kino-theme {
 .footer-text {
   font-size: 0.95rem;
   font-weight: 800;
-  color: var(--kino-green);
   text-transform: uppercase;
   letter-spacing: 1.5px;
+  /* ✅ Animación aplicada al texto del footer */
+  animation: cambiarVerdeConstante 40s infinite ease-in-out;
 }
 
 .social-links {
@@ -592,8 +610,9 @@ body.kino-theme {
 
 .footer-legal {
   font-size: 0.85rem;
-  color: var(--kino-muted);
   margin-top: 0.2rem;
+  /* ✅ Animación aplicada al texto legal del footer */
+  animation: cambiarMutedConstante 40s infinite ease-in-out;
 }
 
 /* =========================================
@@ -603,9 +622,8 @@ body.kino-theme {
 @media (max-width: 768px) {
   .main-header, .main-footer { padding-left: 1.2rem; padding-right: 1.2rem; }
   
-  /* Header en Celular */
   .header-content {
-    flex-direction: column; /* Apila logo y contacto */
+    flex-direction: column;
     justify-content: center;
     text-align: center;
     padding: 15px;
@@ -618,7 +636,7 @@ body.kino-theme {
   }
 
   .contact-section {
-    align-items: center; /* Centra la dirección y teléfono */
+    align-items: center;
     text-align: center;
   }
 
@@ -631,17 +649,11 @@ body.kino-theme {
   .brand-logo-container { width: 46px; height: 46px; }
   .brand-logo-emoji-text { font-size: 1.5rem; }
 
-  /* Hero en Celular */
   .carrusel-container { height: 250px; }
-  
-  /* Bolas en Celular */
   .bola-logo { width: 70px; height: 70px; }
-  
-  /* Footer en Celular */
   .social-icon { width: 46px; height: 46px; }
   .social-icon svg { width: 22px; height: 22px; }
 
-  /* Buscador en Celular */
   .buscador-wrapper {
     flex-direction: column;
     border-radius: 20px;
@@ -659,7 +671,6 @@ body.kino-theme {
     padding: 0.85rem 1.6rem;
   }
 
-  /* Modal en Celular */
   .modal-content {
     padding: 1.5rem 1rem;
     width: 95%;
