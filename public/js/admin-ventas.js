@@ -261,7 +261,6 @@ function imprimirEstaVentaDesdeModal() {
 }
 
 async function emitirTicketPresencial(event) {
-  // 🛑 EVITA QUE LA PÁGINA SE RECARGUE Y TE SAQUE DEL SISTEMA
   if (event) event.preventDefault();
 
   const btn = event.currentTarget || event.target;
@@ -328,7 +327,6 @@ async function emitirTicketPresencial(event) {
         tickets: ticketsVenta
       });
       
-      // RESET del formulario
       document.getElementById('venta-nombre').value = '';
       document.getElementById('venta-dni').value = '';
       document.getElementById('venta-telefono').value = '';
@@ -342,7 +340,6 @@ async function emitirTicketPresencial(event) {
       setCamposVentaEditables(true);
       calcularTotal();
 
-      // 🔄 ACTUALIZA LA TABLA DE ÚLTIMAS VENTAS AL INSTANTE
       if (typeof cargarDatosGlobales === 'function') {
         await cargarDatosGlobales();
         ventasFiltradas = globalData.tickets || [];
@@ -376,7 +373,6 @@ async function cargarRevisionManual() {
     const data = await res.json();
     const pagos = data.pagos || [];
 
-    // Actualizar el globito rojo del menú lateral
     const badge = document.getElementById('badge-revision');
     if (badge) {
       badge.textContent = pagos.length;
@@ -431,7 +427,6 @@ window.abrirModalCaptura = function(token, url, nombre, dni, monto) {
     try {
       const res = await fetch(`/api/admin/pagos/${token}/aprobar`, { method: 'POST' });
       
-      // ⚠️ CAPTURAMOS EL ERROR DEL SERVIDOR PARA MOSTRARLO EN PANTALLA
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
         throw new Error(errorData.error || 'Error desconocido en el servidor');
@@ -443,7 +438,6 @@ window.abrirModalCaptura = function(token, url, nombre, dni, monto) {
       alert('❌ ATENCIÓN - ERROR AL APROBAR:\n\n' + error.message);
       document.getElementById('modal-captura').classList.add('hidden');
     } finally {
-      // ⚠️ MAGIA: Recargamos la tabla SIEMPRE (haya error o no) para limpiar la vista
       await cargarRevisionManual(); 
       btnAprobar.disabled = false;
       btnAprobar.textContent = '✅ Aprobar Pago';
@@ -482,6 +476,34 @@ window.abrirModalCaptura = function(token, url, nombre, dni, monto) {
 
   document.getElementById('modal-captura').classList.remove('hidden');
 };
+
+// ✅ CORREGIDO: Funciones para mostrar la imagen flotante
+function showPreview(e, url) {
+  const preview = document.getElementById('hover-preview');
+  const img = document.getElementById('hover-preview-img');
+  if (!preview || !img) return;
+  
+  img.src = url;
+  preview.style.display = 'block';
+  
+  // Calcular posición para que aparezca al lado del cursor
+  const rect = e.target.getBoundingClientRect();
+  
+  // Ajustamos la posición para que no se salga de la pantalla
+  let leftPos = rect.left - 320; // A la izquierda del texto
+  if (leftPos < 10) leftPos = rect.right + 10; // Si no hay espacio a la izq, a la der
+  
+  let topPos = rect.top - 100;
+  if (topPos < 10) topPos = 10;
+
+  preview.style.left = leftPos + 'px';
+  preview.style.top = topPos + 'px';
+}
+
+function hidePreview() {
+  const preview = document.getElementById('hover-preview');
+  if (preview) preview.style.display = 'none';
+}
 
 // Enganchar la carga automática cuando el admin entra a la pestaña de ventas
 const oldInitVentas = initVentas;

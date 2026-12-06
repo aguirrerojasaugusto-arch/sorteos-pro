@@ -5,7 +5,7 @@ const state = {
   sorteoActual: null,
   pagoToken: null,
   pollInterval: null,
-  progresoInterval: null // ✅ NUEVO: Para la barra de progreso
+  progresoInterval: null // ✅ Para la barra de progreso
 };
 
 // Variables para la animación del carrusel (SORTEOS)
@@ -215,13 +215,29 @@ window.abrirModal = function(id) {
   if (msgCodigo) msgCodigo.textContent = '';
   const inpCodigo = document.getElementById('inp-codigo-3d');
   if (inpCodigo) inpCodigo.value = '';
+
+  // Restaurar botón de cerrar si quedó bloqueado
+  const btnCerrar = document.querySelector('.modal-close-btn');
+  if (btnCerrar) {
+    btnCerrar.classList.remove('bloqueado');
+    btnCerrar.style.pointerEvents = 'auto';
+    btnCerrar.style.opacity = '1';
+  }
   
   document.getElementById('modal-compra').classList.remove('hidden');
   document.getElementById('modal-compra').classList.add('active');
 };
 
 window.cerrarModalCompra = function() {
-  // Si la barra de progreso está activa (no ha llegado al 100%), bloqueamos el cierre
+  const btnCerrar = document.querySelector('.modal-close-btn');
+  
+  // Si el botón tiene la clase bloqueado, no permitimos cerrar
+  if (btnCerrar && btnCerrar.classList.contains('bloqueado')) {
+    alert('⏳ Por favor, espera a que termine la validación del pago antes de cerrar esta ventana.');
+    return;
+  }
+
+  // Si la barra de progreso está visible y no ha llegado al 100%, también bloqueamos
   const barra = document.getElementById('barra-progreso-validacion');
   if (barra && barra.style.width !== '100%' && barra.style.width !== '0%') {
     alert('⏳ Por favor, espera a que termine la validación del pago antes de cerrar.');
@@ -372,9 +388,9 @@ function iniciarProgreso() {
   
   if (!barra || !porcentajeTexto || !mensajeTexto) return;
 
+  // Bloqueamos el botón con la clase
   if (btnCerrar) {
-    btnCerrar.style.pointerEvents = 'none';
-    btnCerrar.style.opacity = '0.5';
+    btnCerrar.classList.add('bloqueado');
   }
 
   let progreso = 0;
@@ -418,9 +434,9 @@ function finalizarProgresoExitoso() {
     mensajeTexto.style.color = '#007B4B';
   }
   
+  // Desbloqueamos el botón
   if (btnCerrar) {
-    btnCerrar.style.pointerEvents = 'auto';
-    btnCerrar.style.opacity = '1';
+    btnCerrar.classList.remove('bloqueado');
   }
 }
 
@@ -438,9 +454,9 @@ function finalizarProgresoError(mensaje) {
     mensajeTexto.style.color = '#D31145';
   }
   
+  // Desbloqueamos el botón
   if (btnCerrar) {
-    btnCerrar.style.pointerEvents = 'auto';
-    btnCerrar.style.opacity = '1';
+    btnCerrar.classList.remove('bloqueado');
   }
 }
 

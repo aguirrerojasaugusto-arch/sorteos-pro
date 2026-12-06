@@ -143,3 +143,35 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
   .card-title { font-size: 1.1rem; }
   .card-pozo { font-size: 1rem; }
 }
+/* Arregla el botón de cerrar para que se vea como una X */
+.modal-close-btn {
+  position: absolute;
+  top: 15px;
+  left: 15px; /* Lo mantiene a la izquierda como en tu captura */
+  background: #f0f0f0;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  z-index: 100;
+}
+
+.modal-close-btn:hover {
+  background: #D31145; /* Rojo al pasar el ratón */
+  color: white;
+}
+
+/* Cuando está bloqueado */
+.modal-close-btn.bloqueado {
+  pointer-events: none;
+  opacity: 0.5;
+  cursor: not-allowed;
+}

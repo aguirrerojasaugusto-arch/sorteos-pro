@@ -274,6 +274,26 @@ tr:hover { background: #fafafa; }
   box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 2px solid white;
 }
 
+/* ✅ NUEVO: Contenedor flotante para la vista previa */
+#hover-preview {
+  position: fixed;
+  z-index: 99999;
+  display: none;
+  pointer-events: none; /* Para que no interfiera con el ratón */
+  background: #fff;
+  padding: 5px;
+  border-radius: 10px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  border: 1px solid var(--admin-border);
+}
+#hover-preview img {
+  max-width: 350px;
+  max-height: 450px;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
+}
+
 /* --- STATUS BADGES --- */
 .status-badge {
   font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; margin-left: 6px;
@@ -344,6 +364,7 @@ tr:hover { background: #fafafa; }
   .btn-pag { width: 100%; }
   .search-wrapper .custom-search { font-size: 16px; }
   .hover-preview-img { max-width: 220px; max-height: 300px; }
+  #hover-preview img { max-width: 250px; max-height: 350px; }
 }
 
 @media (max-width: 400px) {
