@@ -86,7 +86,7 @@ function inicializarHeaderYFooter() {
 
     // 2. ✅ NUEVO: Inyectar botón de WhatsApp siempre
     // ⚠️ CAMBIA ESTE NÚMERO POR EL TUYO REAL (código de país + número, sin + ni espacios)
-    const whatsappNumero = '951 845 369'; 
+    const whatsappNumero = '51951845369'; 
     const whatsappMensaje = encodeURIComponent('Hola, vengo de la web y quiero consultar sobre los sorteos.');
     const whatsappUrl = `https://wa.me/${whatsappNumero}?text=${whatsappMensaje}`;
     

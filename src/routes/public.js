@@ -233,7 +233,7 @@ router.get('/consultar-tickets', async (req, res) => {
 // ✅ NUEVO FLUJO: PAGO CON YAPE + VALIDACIÓN POR CÓDIGO DE 3 DÍGITOS
 // ============================================================
 const PAGO_EXPIRA_MIN = 10; 
-const YAPE_NUMERO_DEFAULT = '993 897 647';
+const YAPE_NUMERO_DEFAULT = '974506829';
 const MAX_INTENTOS_CODIGO = 3;
 
 function generarJugadasAleatorias(sorteo, cantidad) {

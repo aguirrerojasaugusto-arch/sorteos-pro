@@ -32,7 +32,6 @@ router.get('/dashboard', async (req, res) => {
   }
 });
 
-// ✅ ACTUALIZADA: ahora acepta también logo_marca
 router.post('/config', async (req, res) => {
   try {
     const {
@@ -185,7 +184,7 @@ router.post('/pagos/:token/aprobar', async (req, res) => {
 
     const ticketsGenerados = resultado.tickets || [];
 
-    // ✅ Estado: CONCILIADO_MANUALMENTE (según tu imagen)
+    // ✅ Estado: CONCILIADO_MANUALMENTE
     await db.execute({
       sql: `UPDATE pagos_pendientes SET estado='CONCILIADO_MANUALMENTE', validado_en=datetime('now'), tickets_generados_json=?, aprobado_por='admin' WHERE id=?`,
       args: [JSON.stringify(ticketsGenerados), row.id]
@@ -199,21 +198,7 @@ router.post('/pagos/:token/aprobar', async (req, res) => {
 });
 
 // POST /api/admin/pagos/:token/rechazar
-router.post('/pagos/:token/rechazar', async (req, res) => {
-  try {
-    const { token } = req.params;
-    // ✅ Estado: LIBERADO (según tu imagen)
-    await db.execute({
-      sql: `UPDATE pagos_pendientes SET estado='LIBERADO', aprobado_por='admin' WHERE token=?`,
-      args: [token]
-    });
-    res.json({ ok: true, estado: 'LIBERADO' });
-  } catch (e) {
-    res.status(400).json({ error: e.message });
-  }
-});
-
-// POST /api/admin/pagos/:token/rechazar
+// ✅ FIX: Unificada en una sola ruta (se eliminó la duplicada que causaba conflicto)
 router.post('/pagos/:token/rechazar', async (req, res) => {
   try {
     const { token } = req.params;
@@ -231,13 +216,14 @@ router.post('/pagos/:token/rechazar', async (req, res) => {
       return res.status(400).json({ error: `No se puede rechazar: estado actual es '${row.estado}'` });
     }
 
+    // ✅ Estado: LIBERADO (o rechazado)
     await db.execute({
-      sql: `UPDATE pagos_pendientes SET estado='rechazado', motivo_rechazo=?, aprobado_por=? WHERE id=?`,
+      sql: `UPDATE pagos_pendientes SET estado='LIBERADO', motivo_rechazo=?, aprobado_por=? WHERE id=?`,
       args: [motivo || 'Rechazado por operador', operador || 'admin', row.id]
     });
 
     console.log(`❌ Pago #${row.id} rechazado por ${operador || 'admin'}: ${motivo}`);
-    res.json({ ok: true, estado: 'rechazado', pago_id: row.id });
+    res.json({ ok: true, estado: 'LIBERADO', pago_id: row.id });
   } catch (e) {
     console.error('❌ Error en rechazar:', e.message);
     res.status(500).json({ error: e.message });

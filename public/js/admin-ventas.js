@@ -416,19 +416,43 @@ window.abrirModalCaptura = function(token, url, nombre, dni, monto) {
   btnAprobar.onclick = async () => {
     btnAprobar.disabled = true;
     btnAprobar.textContent = 'Aprobando...';
-    await fetch(`/api/admin/pagos/${token}/aprobar`, { method: 'POST' });
-    document.getElementById('modal-captura').classList.add('hidden');
-    cargarRevisionManual();
-    alert('✅ Pago aprobado exitosamente. Tickets generados.');
+    try {
+      const res = await fetch(`/api/admin/pagos/${token}/aprobar`, { method: 'POST' });
+      if (!res.ok) throw new Error('Error al aprobar el pago');
+      
+      document.getElementById('modal-captura').classList.add('hidden');
+      // ⚠️ FIX: Agregado await para esperar a que la tabla se actualice
+      await cargarRevisionManual(); 
+      alert('✅ Pago aprobado exitosamente. Tickets generados.');
+    } catch (error) {
+      alert('❌ Hubo un error al aprobar: ' + error.message);
+    } finally {
+      btnAprobar.disabled = false;
+      btnAprobar.textContent = '✅ Aprobar Pago';
+    }
   };
 
   btnRechazar.onclick = async () => {
     btnRechazar.disabled = true;
     btnRechazar.textContent = 'Rechazando...';
-    await fetch(`/api/admin/pagos/${token}/rechazar`, { method: 'POST' });
-    document.getElementById('modal-captura').classList.add('hidden');
-    cargarRevisionManual();
-    alert('❌ Pago rechazado y números liberados.');
+    try {
+      const res = await fetch(`/api/admin/pagos/${token}/rechazar`, { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ motivo: 'Rechazado desde panel manual' })
+      });
+      if (!res.ok) throw new Error('Error al rechazar el pago');
+      
+      document.getElementById('modal-captura').classList.add('hidden');
+      // ⚠️ FIX: Agregado await para esperar a que la tabla se actualice
+      await cargarRevisionManual();
+      alert('❌ Pago rechazado y números liberados.');
+    } catch (error) {
+      alert('❌ Hubo un error al rechazar: ' + error.message);
+    } finally {
+      btnRechazar.disabled = false;
+      btnRechazar.textContent = '❌ Rechazar Pago';
+    }
   };
 
   btnAprobar.disabled = false;
