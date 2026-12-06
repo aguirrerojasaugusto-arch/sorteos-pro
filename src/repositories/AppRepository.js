@@ -77,6 +77,24 @@ export class AppRepository {
     }
   }
 
+  // ✅ NUEVO: Verificar si un sorteo tiene tickets vendidos
+  async hasTicketsBySorteo(sorteoId) {
+    const result = await this._db.execute({
+      sql: 'SELECT COUNT(*) as total FROM tickets WHERE sorteo_id = ?',
+      args: [sorteoId]
+    });
+    return result.rows[0].total > 0;
+  }
+
+  // ✅ NUEVO: Eliminar un sorteo por ID
+  async deleteSorteo(sorteoId) {
+    await this._db.execute({
+      sql: 'DELETE FROM sorteos WHERE id = ?',
+      args: [sorteoId]
+    });
+    return true;
+  }
+
   async _getTicketColumns(exec = null) {
     if (this._ticketCols) return this._ticketCols;
     const e = exec || this._db;

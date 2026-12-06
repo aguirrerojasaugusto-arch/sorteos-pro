@@ -130,3 +130,29 @@ async function guardarSorteo(e) {
     alert('❌ Error de conexión');
   }
 }
+
+// ✅ NUEVO: Función para eliminar un sorteo
+async function eliminarSorteo(id) {
+  if (!confirm('¿Estás seguro que deseas eliminar este sorteo? Esta acción no se puede deshacer.')) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/admin/sorteos/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-key': adminKey }
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert('✅ ' + (data.message || 'Sorteo eliminado correctamente'));
+      cargarDatosGlobales(); // Recargar la tabla
+    } else {
+      alert('⚠️ ' + (data.error || 'Error al eliminar el sorteo'));
+    }
+  } catch (err) {
+    console.error('Error al eliminar:', err);
+    alert('❌ Error de conexión con el servidor.');
+  }
+}

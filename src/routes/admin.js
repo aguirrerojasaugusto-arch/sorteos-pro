@@ -112,6 +112,26 @@ router.post('/sorteos', async (req, res) => {
   }
 });
 
+// ✅ NUEVO: Ruta para eliminar un sorteo
+router.delete('/sorteos/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!id) throw new Error('ID de sorteo inválido');
+
+    // Verificamos si tiene tickets vendidos
+    const tieneVentas = await appRepo.hasTicketsBySorteo(id);
+    if (tieneVentas) {
+      throw new Error('No se puede eliminar el sorteo porque ya tiene tickets vendidos. Te sugerimos desactivarlo en su lugar.');
+    }
+
+    await appRepo.deleteSorteo(id);
+    res.json({ ok: true, message: 'Sorteo eliminado correctamente' });
+  } catch (e) {
+    console.error('❌ Error al eliminar sorteo:', e.message);
+    res.status(400).json({ error: e.message });
+  }
+});
+
 router.post('/resultados', async (req, res) => {
   try {
     res.status(201).json(await prizeCalc.procesarResultado(req.body.sorteo_id, req.body.bolillas, req.body.si_o_si, req.body.boliyapa));
@@ -168,12 +188,8 @@ router.post('/pagos/:token/aprobar', async (req, res) => {
       throw new Error(`No se puede aprobar porque el estado es: ${row.estado}`);
     }
 
-    // ✅ SOLUCIÓN AL LÍMITE DE 4 JUGADAS:
-    // Usamos validarPagoPendiente() que ya sabe cómo procesar las jugadas
-    // de una en una sin lanzar el error "Máximo 4 jugadas".
     await sorteoService.validarPagoPendiente(row, 'APROBACION_MANUAL', null);
 
-    // Actualizamos el estado para que desaparezca de la tabla de revisión
     await db.execute({
       sql: `UPDATE pagos_pendientes 
             SET estado='CONCILIADO_MANUALMENTE', 
