@@ -500,3 +500,21 @@ window.initVentas = function() {
   if (revisionInterval) clearInterval(revisionInterval);
   revisionInterval = setInterval(cargarRevisionManual, 15000);
 };
+
+// ✅ NUEVA FUNCIÓN: Controla los botones + y -
+window.ajustarCantidadVenta = function(delta) {
+  const input = document.getElementById('venta-cantidad');
+  if (!input) return;
+  
+  let valorActual = parseInt(input.value) || 1;
+  let nuevoValor = valorActual + delta;
+  
+  // Límites
+  if (nuevoValor < 1) nuevoValor = 1;
+  if (nuevoValor > 50) nuevoValor = 50;
+  
+  input.value = nuevoValor;
+  
+  // Llama a la función existente para actualizar el Total
+  calcularTotal();
+};
