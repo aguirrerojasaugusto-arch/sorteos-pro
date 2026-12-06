@@ -128,8 +128,12 @@ async function guardarCarrusel() {
       headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ imagenes })
     });
-    if (res.ok) alert('✅ Carrusel actualizado');
-    else alert('❌ Error al guardar carrusel:\n' + await leerError(res));
+    if (res.ok) {
+      alert('✅ Carrusel actualizado');
+      await cargarDatosGlobales(); // 🔄 Recarga automática
+    } else {
+      alert('❌ Error al guardar carrusel:\n' + await leerError(res));
+    }
   } catch (e) {
     alert('Error de conexión');
   }
@@ -208,8 +212,12 @@ async function guardarBanners() {
       headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ banners })
     });
-    if (res.ok) alert('✅ Banners guardados');
-    else alert('❌ Error al guardar banners:\n' + await leerError(res));
+    if (res.ok) {
+      alert('✅ Banners guardados');
+      await cargarDatosGlobales(); // 🔄 Recarga automática
+    } else {
+      alert('❌ Error al guardar banners:\n' + await leerError(res));
+    }
   } catch (e) {
     alert('Error de conexión');
   }
@@ -296,8 +304,12 @@ async function guardarPromosLaterales() {
       headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ promos })
     });
-    if (res.ok) alert('✅ Promos guardadas');
-    else alert('❌ Error al guardar promos:\n' + await leerError(res));
+    if (res.ok) {
+      alert('✅ Promos guardadas');
+      await cargarDatosGlobales(); // 🔄 Recarga automática
+    } else {
+      alert('❌ Error al guardar promos:\n' + await leerError(res));
+    }
   } catch (e) {
     alert('Error de conexión');
   }
