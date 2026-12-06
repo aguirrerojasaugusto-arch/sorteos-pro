@@ -9,12 +9,28 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
 
+/* =========================================
+   ✅ FONDO ANIMADO CON TRANSICIÓN SUAVE
+   ========================================= */
 body.kino-theme {
-  background-color: var(--kino-bg);
+  background-color: var(--kino-bg); /* Color de respaldo */
   color: var(--kino-text);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  
+  /* Animación: nombre, duración (40s), curva (suave), repetición (infinita) */
+  animation: cambiarFondoConstante 40s infinite ease-in-out;
+}
+
+/* Los colores basados en tus imágenes, pero en tonos suaves para no opacar el texto */
+@keyframes cambiarFondoConstante {
+  0%   { background-color: #FDDD00; } /* Amarillo (Original) */
+  20%  { background-color: #81D4FA; } /* Celeste Kinelo */
+  40%  { background-color: #A5D6A7; } /* Verde Granjita */
+  60%  { background-color: #FFCC80; } /* Naranja Video Loterías */
+  80%  { background-color: #CE93D8; } /* Lila Ganagol */
+  100% { background-color: #FDDD00; } /* Vuelve al Amarillo */
 }
 
 .hidden { display: none !important; }
@@ -175,6 +191,9 @@ body.kino-theme {
 
 .carrusel-img.active { opacity: 1; pointer-events: auto; }
 
+/* =========================================
+   ✅ BOTÓN JUEGA AHORA CON ANIMACIÓN
+   ========================================= */
 .btn-juega-ahora-kino {
   background: var(--kino-red);
   color: white;
@@ -185,14 +204,29 @@ body.kino-theme {
   border-radius: 30px;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(211, 17, 69, 0.4);
-  transition: transform 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
   margin-bottom: 2rem;
   text-decoration: none;
   display: inline-block;
   text-align: center;
+  
+  /* ✅ Aquí se activa el movimiento constante */
+  animation: latidoBoton 1.5s infinite ease-in-out;
 }
 
-.btn-juega-ahora-kino:hover { transform: scale(1.05); }
+/* Efecto hover para que crezca más al pasar el mouse */
+.btn-juega-ahora-kino:hover { 
+  transform: scale(1.1); 
+  animation-play-state: paused; /* Pausa el latido para que el usuario pueda hacer clic cómodo */
+  box-shadow: 0 8px 20px rgba(211, 17, 69, 0.6);
+}
+
+/* ✅ Los fotogramas del movimiento */
+@keyframes latidoBoton {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
 
 /* =========================================
    3. CARRUSEL INFINITO DE BOLAS (NUEVO)
