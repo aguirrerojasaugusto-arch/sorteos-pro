@@ -192,3 +192,45 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* =========================================
+   ✅ NUEVO: PERSONAJE FLOTANTE LATERAL
+   ========================================= */
+.personaje-flotante {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 999; /* Justo debajo de los modales para que no los tape */
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none; /* Evita que bloquee clics en el fondo de la página */
+}
+
+.personaje-flotante img {
+  height: 400px; /* Tamaño de la imagen, ajústalo si es necesario */
+  object-fit: contain;
+  filter: drop-shadow(4px 0px 10px rgba(0,0,0,0.15)); /* Sombra para darle profundidad */
+}
+
+.tab-participa {
+  background-color: var(--tinka-yellow);
+  color: var(--tinka-text);
+  font-weight: 900;
+  font-size: 1rem;
+  padding: 20px 12px;
+  writing-mode: vertical-rl; /* Pone el texto vertical */
+  text-orientation: mixed;
+  transform: rotate(180deg); /* Lo gira para que se lea de abajo hacia arriba */
+  border-radius: 0 10px 10px 0;
+  box-shadow: 2px 0px 8px rgba(0,0,0,0.15);
+  margin-bottom: 130px; /* Ajusta la altura de la pestaña para que quede en la mano del personaje */
+  pointer-events: auto;
+  letter-spacing: 2px;
+}
+
+/* ✅ Ocultar la persona en pantallas medianas y celulares para no tapar los sorteos */
+@media (max-width: 1250px) {
+  .personaje-flotante {
+    display: none;
+  }
+}
