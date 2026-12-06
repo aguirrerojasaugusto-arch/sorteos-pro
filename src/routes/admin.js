@@ -58,10 +58,9 @@ router.post('/config', async (req, res) => {
 router.post('/carrusel', async (req, res) => {
   try {
     const imagenes = Array.isArray(req.body.imagenes) ? req.body.imagenes : [];
-    console.log('📦 /carrusel recibe', imagenes.length, 'imágenes');
     res.json(await appRepo.updateCarruselImagenes(imagenes));
   } catch (e) {
-    console.error('❌ Error en /carrusel:', e.message, e.stack);
+    console.error('❌ Error en /carrusel:', e.message);
     res.status(400).json({ error: e.message });
   }
 });
@@ -78,10 +77,9 @@ router.post('/bolas', async (req, res) => {
 router.post('/banners', async (req, res) => {
   try {
     const banners = Array.isArray(req.body.banners) ? req.body.banners : [];
-    console.log('📦 /banners recibe', banners.length, 'banners');
     res.json(await appRepo.updateBanners(banners));
   } catch (e) {
-    console.error('❌ Error en /banners:', e.message, e.stack);
+    console.error('❌ Error en /banners:', e.message);
     res.status(400).json({ error: e.message });
   }
 });
@@ -89,7 +87,6 @@ router.post('/banners', async (req, res) => {
 router.post('/promos-laterales', async (req, res) => {
   try {
     const raw = req.body.promos;
-    console.log('📦 /promos-laterales recibe:', JSON.stringify(raw));
     if (!Array.isArray(raw)) {
       return res.status(400).json({ error: 'El campo "promos" debe ser un array' });
     }
@@ -99,11 +96,9 @@ router.post('/promos-laterales', async (req, res) => {
         url_imagen: p.url_imagen.trim(),
         fecha: (typeof p.fecha === 'string' ? p.fecha.trim() : '')
       }));
-    console.log('📦 /promos-laterales normalizadas:', promos.length);
     res.json(await appRepo.updatePromosLaterales(promos));
   } catch (e) {
     console.error('❌ Error en /promos-laterales:', e.message);
-    console.error('   Stack:', e.stack);
     res.status(400).json({ error: e.message });
   }
 });
@@ -112,7 +107,7 @@ router.post('/sorteos', async (req, res) => {
   try {
     res.json(await appRepo.upsertSorteo(req.body));
   } catch (e) {
-    console.error('❌ Error en /sorteos:', e.message, e.stack);
+    console.error('❌ Error en /sorteos:', e.message);
     res.status(400).json({ error: e.message });
   }
 });
@@ -161,44 +156,43 @@ router.post('/pagos/:token/aprobar', async (req, res) => {
   try {
     const { token } = req.params;
     const pending = await db.execute({ sql: `SELECT * FROM pagos_pendientes WHERE token = ? LIMIT 1`, args: [token] });
+    
     if (pending.rows.length === 0) throw new Error('Pago no encontrado');
     const row = pending.rows[0];
 
-    if (row.estado !== 'revision_manual') throw new Error('El pago no está en revisión manual');
+    if (row.estado === 'validado' || row.estado === 'CONCILIADO_MANUALMENTE') {
+      return res.json({ ok: true, message: 'El pago ya había sido aprobado previamente.' });
+    }
 
-    // Generar los tickets reales
-    const jugadas = JSON.parse(row.jugadas_json || '[]');
-    const resultado = await sorteoService.comprar({
-      sorteo_id: row.sorteo_id,
-      cliente_nombre: row.cliente_nombre,
-      cliente_dni: row.cliente_dni,
-      telefono: row.cliente_telefono,
-      departamento: row.cliente_departamento,
-      jugadas,
-      cantidad_sorteos: row.cantidad_sorteos || 1,
-      si_o_si: row.si_o_si,
-      boliyapa_numero: row.boliyapa_numero,
-      comprobante_url: row.comprobante_url,
-      total_pagado: row.monto_unico
-    });
+    if (row.estado !== 'revision_manual') {
+      throw new Error(`No se puede aprobar porque el estado es: ${row.estado}`);
+    }
 
-    const ticketsGenerados = resultado.tickets || [];
+    // ✅ SOLUCIÓN AL LÍMITE DE 4 JUGADAS:
+    // Usamos validarPagoPendiente() que ya sabe cómo procesar las jugadas
+    // de una en una sin lanzar el error "Máximo 4 jugadas".
+    await sorteoService.validarPagoPendiente(row, 'APROBACION_MANUAL', null);
 
-    // ✅ Estado: CONCILIADO_MANUALMENTE
+    // Actualizamos el estado para que desaparezca de la tabla de revisión
     await db.execute({
-      sql: `UPDATE pagos_pendientes SET estado='CONCILIADO_MANUALMENTE', validado_en=datetime('now'), tickets_generados_json=?, aprobado_por='admin' WHERE id=?`,
-      args: [JSON.stringify(ticketsGenerados), row.id]
+      sql: `UPDATE pagos_pendientes 
+            SET estado='CONCILIADO_MANUALMENTE', 
+                validado_en=datetime('now'), 
+                aprobado_por='admin' 
+            WHERE id=?`,
+      args: [row.id]
     });
 
-    console.log(`✅ Pago #${row.id} aprobado manualmente por admin`);
+    console.log(`✅ Pago #${row.id} aprobado manualmente por admin (sin restricciones)`);
     res.json({ ok: true, estado: 'CONCILIADO_MANUALMENTE' });
+    
   } catch (e) {
+    console.error('❌ Error al aprobar pago:', e.message);
     res.status(400).json({ error: e.message });
   }
 });
 
 // POST /api/admin/pagos/:token/rechazar
-// ✅ FIX: Unificada en una sola ruta (se eliminó la duplicada que causaba conflicto)
 router.post('/pagos/:token/rechazar', async (req, res) => {
   try {
     const { token } = req.params;
@@ -216,7 +210,6 @@ router.post('/pagos/:token/rechazar', async (req, res) => {
       return res.status(400).json({ error: `No se puede rechazar: estado actual es '${row.estado}'` });
     }
 
-    // ✅ Estado: LIBERADO (o rechazado)
     await db.execute({
       sql: `UPDATE pagos_pendientes SET estado='LIBERADO', motivo_rechazo=?, aprobado_por=? WHERE id=?`,
       args: [motivo || 'Rechazado por operador', operador || 'admin', row.id]
