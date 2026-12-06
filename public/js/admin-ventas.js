@@ -238,13 +238,19 @@ function mostrarModalComprobante(datos) {
   document.getElementById('comp-celular').textContent = datos.celular || '-';
   document.getElementById('comp-departamento').textContent = datos.departamento || '-';
   document.getElementById('comp-sorteo').textContent = datos.sorteo;
+  
+  // ✅ NUEVO: Mostrar la fecha del sorteo
+  const fechaSorteoEl = document.getElementById('comp-fecha-sorteo');
+  if (fechaSorteoEl) fechaSorteoEl.textContent = datos.fechaSorteo || 'Por definir';
+
   document.getElementById('comp-total').textContent = datos.total;
 
   const lista = document.getElementById('comp-lista-tickets');
   lista.innerHTML = '';
   datos.tickets.forEach(t => {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="ticket-num">#${t.codigo}</span>`;
+    // ✅ SE QUITÓ EL #
+    li.innerHTML = `<span class="ticket-num">${t.codigo}</span>`;
     lista.appendChild(li);
   });
 
@@ -306,7 +312,8 @@ async function emitirTicketPresencial(event) {
           dni: t.cliente_dni || dni,
           celular: t.cliente_telefono || telefono,
           departamento: t.cliente_departamento || departamento,
-          sorteo: sorteo.nombre
+          sorteo: sorteo.nombre,
+          fechaSorteo: sorteo.fecha_sorteo ? new Date(sorteo.fecha_sorteo).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'Por definir' // ✅ NUEVO CAMPO
         });
       } else {
         const errData = await res.json().catch(() => ({}));
@@ -323,6 +330,7 @@ async function emitirTicketPresencial(event) {
         celular: telefono,
         departamento: departamento,
         sorteo: sorteo.nombre,
+        fechaSorteo: sorteo.fecha_sorteo ? new Date(sorteo.fecha_sorteo).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'Por definir', // ✅ NUEVO CAMPO
         total: `S/ ${(sorteo.precio_jugada * exitos).toFixed(2)}`,
         tickets: ticketsVenta
       });
@@ -486,12 +494,10 @@ function showPreview(e, url) {
   img.src = url;
   preview.style.display = 'block';
   
-  // Calcular posición para que aparezca al lado del cursor
   const rect = e.target.getBoundingClientRect();
   
-  // Ajustamos la posición para que no se salga de la pantalla
-  let leftPos = rect.left - 320; // A la izquierda del texto
-  if (leftPos < 10) leftPos = rect.right + 10; // Si no hay espacio a la izq, a la der
+  let leftPos = rect.left - 320;
+  if (leftPos < 10) leftPos = rect.right + 10;
   
   let topPos = rect.top - 100;
   if (topPos < 10) topPos = 10;
@@ -511,6 +517,5 @@ window.initVentas = function() {
   oldInitVentas();
   cargarRevisionManual();
   if (revisionInterval) clearInterval(revisionInterval);
-  // Recargar cada 15 segundos para ver si entran nuevos pagos
   revisionInterval = setInterval(cargarRevisionManual, 15000);
 };
