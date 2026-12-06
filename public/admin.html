@@ -26,20 +26,24 @@
         <h2 id="sidebar-brand">🎰 Sorteos Pro</h2>
         <button class="sidebar-close-btn" onclick="cerrarSidebar()">✕</button>
       </div>
-            <nav class="sidebar-menu">
+                  <nav class="sidebar-menu">
         <a class="menu-item active" onclick="cambiarVista('config', this)">⚙️ Configuración</a>
         <a class="menu-item" onclick="cambiarVista('banners', this)">🖼️ Banners y Promos</a>
         <a class="menu-item" onclick="cambiarVista('sorteos', this)">🎲 Sorteos</a>
         <a class="menu-item" onclick="cambiarVista('ventas', this)">💵 Venta de Tickets</a> 
         
-        <!-- ✅ MOVIDO AQUÍ: Justo debajo de Venta de Tickets -->
         <a class="menu-item" onclick="cambiarVista('clientes', this)">👤 Clientes</a>
         
         <a class="menu-item" onclick="cambiarVista('usuarios', this)">👥 Usuarios</a>
+        
         <a class="menu-item" onclick="cambiarVista('revision-manual', this)">
           📋 Revisión Manual
           <span id="badge-revision" class="badge-contador" style="display:none;">0</span>
         </a>
+
+        <!-- ✅ MOVIDO AQUÍ: Justo debajo de Revisión Manual -->
+        <a class="menu-item" onclick="abrirHojaImpresionTodos()">🖨️ Imprimir Tickets</a>
+
         <a class="menu-item" onclick="logout()">🚪 Cerrar Sesión</a>
       </nav>
       <div class="sidebar-footer">
