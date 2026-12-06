@@ -163,7 +163,20 @@ async function cargarDatosGlobales() {
 
   let htmlSorteos = ''; let optionsSorteos = '';
   globalData.sorteos.forEach(s => {
-    const fechaLimite = s.fecha_sorteo ? new Date(s.fecha_sorteo).toLocaleString() : 'Sin fecha';
+    // ✅ MODIFICADO: Formatear fecha y hora para Perú (GMT-5)
+    const fechaLimite = s.fecha_sorteo 
+      ? new Date(s.fecha_sorteo).toLocaleString('es-PE', { 
+          timeZone: 'America/Lima', 
+          day: '2-digit', 
+          month: '2-digit', 
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }) 
+      : 'Sin fecha';
+
     htmlSorteos += `<tr>
       <td>${s.id}</td>
       <td>${s.nombre}</td>
@@ -507,7 +520,6 @@ async function cargarClientes() {
     
     const clientes = await res.json();
     
-    // Guardamos los clientes en memoria y reseteamos la paginación
     window.clientesList = clientes;
     clientesFiltrados = clientes.slice();
     paginaClientes = 1;
