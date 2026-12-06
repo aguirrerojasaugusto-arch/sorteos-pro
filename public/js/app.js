@@ -71,7 +71,6 @@ function inicializarHeaderYFooter() {
     
     let hasSocial = false;
     
-    // 1. Renderizar redes configuradas dinámicamente
     redes.forEach(red => {
       let url = (config[red.key] || '').trim();
       if (url) {
@@ -84,7 +83,6 @@ function inicializarHeaderYFooter() {
       }
     });
 
-    // 2. ✅ Inyectar botón de WhatsApp siempre
     const whatsappNumero = '51951845369'; 
     const whatsappMensaje = encodeURIComponent('Hola, vengo de la web y quiero consultar sobre los sorteos.');
     const whatsappUrl = `https://wa.me/${whatsappNumero}?text=${whatsappMensaje}`;
@@ -126,22 +124,35 @@ function inicializarCarrusel() {
   }
 }
 
+// ✅ FUNCIÓN MODIFICADA PARA EL CARRUSEL INFINITO Y HOVER
 function inicializarBolas() {
   const logos = state.bootstrap.bolas_logos || [];
+  const container = document.querySelector('.menu-bolas');
+  if (!container) return;
+
+  // 1. Construimos el HTML de las 8 bolas
+  let bolasHTML = '';
   for (let i = 1; i <= 8; i++) {
-    const bolaDiv = document.getElementById('bola-' + i);
-    if (!bolaDiv) continue;
-    
-    // Buscamos el logo que coincida con la posición
     const logoGuardado = logos.find(l => Number(l.posicion) === i);
+    let innerContent = '';
     
     if (logoGuardado && logoGuardado.url_imagen) {
-      // ✅ MEJORA VISUAL: Añadimos estilos para que la imagen llene el círculo
-      bolaDiv.innerHTML = `<img src="${logoGuardado.url_imagen}" alt="Logo ${i}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+      innerContent = `<img src="${logoGuardado.url_imagen}" alt="Logo ${i}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; pointer-events: none;">`;
     } else {
-      bolaDiv.innerHTML = `<span style="font-size: 10px; color: #999;">Sin logo</span>`;
+      innerContent = `<span style="font-size: 10px; color: #999; pointer-events: none;">Sin logo</span>`;
     }
+    
+    // Usamos la clase .bola-logo para los estilos CSS
+    bolasHTML += `<div class="bola-logo">${innerContent}</div>`;
   }
+
+  // 2. Inyectamos el riel y duplicamos las bolas para el efecto infinito
+  container.innerHTML = `
+    <div class="bolas-track">
+      ${bolasHTML}
+      ${bolasHTML} <!-- Bloque duplicado -->
+    </div>
+  `;
 }
 
 function inicializarSorteos() {

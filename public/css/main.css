@@ -596,3 +596,61 @@ body.kino-theme {
     font-size: 0.8rem;
   }
 }
+/* =========================================
+   CARRUSEL INFINITO Y HOVER DE LAS BOLAS
+   ========================================= */
+
+/* El contenedor principal que oculta lo que sale de los bordes */
+.menu-bolas {
+  width: 100%;
+  overflow: hidden;
+  padding: 20px 0; /* Espacio para que el zoom no se corte */
+  position: relative;
+  /* Efecto de desvanecido en los bordes (opcional, se ve muy elegante) */
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* La pista que contiene las bolas y se mueve */
+.bolas-track {
+  display: flex;
+  gap: 30px; /* Separación entre bolas */
+  width: max-content;
+  /* Animación: nombre, duración, curva, repetición infinita */
+  animation: scrollBolas 25s linear infinite; 
+}
+
+/* Cuando el mouse entra al contenedor, la animación se pausa */
+.menu-bolas:hover .bolas-track {
+  animation-play-state: paused;
+}
+
+/* Estilos de cada bola */
+.bola-logo {
+  width: 80px;  /* Tamaño base de la bola */
+  height: 80px;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  cursor: pointer;
+  /* Transición suave para el efecto de crecimiento */
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+  position: relative;
+}
+
+/* Efecto HOVER: Crece al pasar el mouse */
+.bola-logo:hover {
+  transform: scale(1.25); /* Aumenta el tamaño un 25% */
+  z-index: 10; /* Se pone por encima de las demás */
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3); /* Sombra más fuerte */
+}
+
+/* Animación de desplazamiento */
+@keyframes scrollBolas {
+  0% { transform: translateX(0); }
+  /* -50% porque tenemos el doble de bolas, y -15px por la mitad del gap */
+  100% { transform: translateX(calc(-50% - 15px)); } 
+}
