@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Imprimir Tickets</title>
-<link rel="stylesheet" href="/css/print.css?v=2">
+<link rel="stylesheet" href="/css/print.css?v=3">
 </head>
 <body>
 
@@ -27,12 +27,12 @@
     </div>
   </div>
 
-  <!-- Hojas A4 (8 tickets cada una) -->
+  <!-- Hojas A4 (10 tickets cada una) -->
   <div id="hojas"></div>
 
   <script>
     const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const POR_HOJA = 8;
+    const POR_HOJA = 10; // ✅ CAMBIADO A 10
 
     // Modo: 'todos' (desde menú) o 'venta' (desde sección Ventas)
     const modo = new URLSearchParams(location.search).get('modo') || 'todos';
@@ -71,7 +71,7 @@
       if (!t) return `<div class="ticket ticket-vacio"></div>`;
       return `
         <div class="ticket">
-          <div class="ticket-num">#${esc(t.codigo)}</div>
+          <div class="ticket-num">${esc(t.codigo)}</div> <!-- ✅ SE QUITÓ EL # -->
           <div class="ticket-info">
             <div class="ticket-nombre">${esc(t.nombre)}</div>
             ${t.celular ? `<div class="ticket-dato">📞 ${esc(t.celular)}</div>` : ''}

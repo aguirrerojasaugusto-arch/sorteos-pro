@@ -13,14 +13,14 @@ body { background: #eef1f4; padding: 1rem; }
 .btn-print { background: #1d6fa5; color: #fff; border: none; padding: .6rem 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; }
 .btn-close { background: #555; color: #fff; border: none; padding: .6rem 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; }
 
-/* ====== HOJA A4 (8 tickets: 2 col × 4 filas) ====== */
+/* ====== HOJA A4 (10 tickets: 2 col × 5 filas) ====== */
 .hoja {
   max-width: 210mm; margin: 0 auto;
-  background: #fff; padding: 8mm;
+  background: #fff; padding: 6mm; /* Reducido un poco para dar espacio a 5 filas */
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  gap: 4mm;
+  grid-template-rows: repeat(5, 1fr); /* ✅ 5 filas para 10 tickets */
+  gap: 3mm;
   height: 297mm;
   box-shadow: 0 0 12px rgba(0,0,0,.12);
 }
@@ -29,7 +29,7 @@ body { background: #eef1f4; padding: 1rem; }
   position: relative;
   border: 1px dashed #cfcfcf;
   border-radius: 8px;
-  padding: 4mm;
+  padding: 2mm; /* Ajustado para que quepa todo */
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   text-align: center;
   background-image: radial-gradient(#d9d9d9 1px, transparent 1px);
@@ -38,15 +38,15 @@ body { background: #eef1f4; padding: 1rem; }
 }
 .ticket-vacio { background-image: radial-gradient(#ececec 1px, transparent 1px); }
 
-/* ✅ NÚMERO DE TICKET (tamaño de referencia, se mantiene grande) */
+/* ✅ NÚMERO DE TICKET (MÁS GRANDE Y SIN #) */
 .ticket-num {
   background: #111; color: #fff;
-  font-size: 26px;
+  font-size: 55px; /* ✅ Aumentado de 26px a 55px */
   font-weight: 900;
-  letter-spacing: 1px;
-  padding: 3mm 6mm;
+  letter-spacing: 2px;
+  padding: 2mm 6mm;
   border-radius: 6px;
-  margin-bottom: 3mm;
+  margin-bottom: 2mm;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 
@@ -56,33 +56,33 @@ body { background: #eef1f4; padding: 1rem; }
   border: 1px solid #ddd;
   border-radius: 6px;
   width: 100%;
-  padding: 3mm 2mm;   /* un poco más de padding vertical para respirar */
-  margin-bottom: 3mm;
+  padding: 2mm 1mm;
+  margin-bottom: 2mm;
 }
 
 /* ✅ NOMBRE: más grande y visible */
 .ticket-nombre {
-  font-size: 16px;        /* antes 12px */
-  font-weight: 900;       /* antes 800 */
+  font-size: 13px; /* Ajustado un poco para que quepa */
+  font-weight: 900;
   text-transform: uppercase;
-  margin-bottom: 1.5mm;
+  margin-bottom: 1mm;
   color: #111;
   word-break: break-word;
   overflow-wrap: break-word;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 /* ✅ TELÉFONO Y DEPARTAMENTO: más grandes y visibles */
 .ticket-dato {
-  font-size: 13px;        /* antes 10px */
-  font-weight: 600;       /* antes normal */
+  font-size: 11px;
+  font-weight: 600;
   color: #222;
-  line-height: 1.4;
+  line-height: 1.2;
 }
 
 /* Sorteo y marca (más discretos, para no competir) */
 .ticket-sorteo {
-  font-size: 11px;        /* antes 9px */
+  font-size: 10px;
   font-weight: 800;
   color: #007B4B;
   text-transform: uppercase;
@@ -90,11 +90,11 @@ body { background: #eef1f4; padding: 1rem; }
   letter-spacing: .3px;
 }
 .ticket-marca {
-  font-size: 9px;         /* antes 8px */
+  font-size: 8px;
   color: #9a9a9a;
   text-transform: uppercase;
   letter-spacing: .5px;
-  margin-top: 1mm;
+  margin-top: 0.5mm;
 }
 
 /* ====== IMPRESIÓN ====== */
