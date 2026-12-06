@@ -67,7 +67,7 @@ function renderizarTarjetas() {
   if (!grid) return;
   grid.innerHTML = '';
   
-  // ✅ MODIFICADO: Ocultar carrusel si no hay sorteos disponibles
+  // ✅ NUEVO: Ocultar carrusel si no hay sorteos
   if (!state.sorteos || state.sorteos.length === 0) {
     const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
     if (wrapper) wrapper.style.display = 'none';
@@ -95,14 +95,28 @@ function renderizarTarjetas() {
   state.sorteos.forEach(s => {
     const card = document.createElement('div');
     card.className = 'card-sorteo';
-    const fecha = s.fecha_sorteo ? new Date(s.fecha_sorteo).toLocaleDateString('es-PE') : 'Próximamente';
     
+    // ✅ MODIFICADO: Formatear fecha y hora para Perú (GMT-5)
+    let fechaMostrar = 'Próximamente';
+    if (s.fecha_sorteo) {
+      const dateObj = new Date(s.fecha_sorteo);
+      fechaMostrar = dateObj.toLocaleString('es-PE', { 
+        timeZone: 'America/Lima', 
+        day: '2-digit', 
+        month: '2-digit', 
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+
     card.innerHTML = `
       ${s.imagen ? `<img src="${s.imagen}" class="card-img" alt="${s.nombre}">` : '<div class="card-img" style="background:#eee;"></div>'}
       <div class="card-content">
         <h3 class="card-title">${s.nombre}</h3>
         <div class="card-pozo">${s.premio_descripcion || s.subtitulo || ''}</div>
-        <div class="card-precio">Cierra: ${fecha}<br>Ticket: S/ ${s.precio_jugada}</div>
+        <div class="card-precio">Cierra: ${fechaMostrar}<br>Ticket: S/ ${s.precio_jugada}</div>
         <button class="btn-participar" onclick="abrirModal(${s.id})">Participar</button>
       </div>
     `;
