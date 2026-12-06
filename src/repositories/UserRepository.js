@@ -59,8 +59,9 @@ export class UserRepository {
   }
 
   async getAll() {
+    // ✅ MODIFICADO: Filtramos para que solo traiga usuarios reales (no los 'guest' creados en ventas presenciales)
     const res = await this.db.execute(
-      'SELECT id, email, nombre, dni, telefono, saldo, creado_en FROM users ORDER BY id DESC'
+      "SELECT id, email, nombre, dni, telefono, saldo, creado_en FROM users WHERE password != 'guest' ORDER BY id DESC"
     );
     return res.rows;
   }
