@@ -93,7 +93,9 @@ async function guardarSorteo(e) {
   
   const fecha = document.getElementById('sorteo-fecha').value;
   const hora = document.getElementById('sorteo-hora').value;
-  const fechaSorteo = (fecha && hora) ? `${fecha}T${hora}:00.000Z` : null; 
+  
+  // ✅ MODIFICADO: Se quitó la 'Z' para que no haya conversión de zona horaria al guardar
+  const fechaSorteo = (fecha && hora) ? `${fecha}T${hora}:00.000` : null; 
 
   const body = {
     id: id ? Number(id) : undefined,

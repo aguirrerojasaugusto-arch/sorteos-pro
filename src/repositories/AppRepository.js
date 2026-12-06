@@ -46,7 +46,7 @@ export class AppRepository {
     return result.rows;
   }
 
-  // ✅ MODIFICADO: Filtra sorteos activos y ajusta la zona horaria a Perú (GMT-5)
+  // ✅ CORREGIDO: Ahora compara la hora de Perú (GMT-5) con la fecha de cierre
   async getSorteosActivos() {
     const result = await this._db.execute(`
       SELECT * FROM sorteos 
@@ -54,7 +54,7 @@ export class AppRepository {
       AND (
         fecha_sorteo IS NULL 
         OR fecha_sorteo = '' 
-        OR datetime(fecha_sorteo, '-5 hours') > datetime('now')
+        OR datetime(fecha_sorteo, '-5 hours') > datetime('now', '-5 hours')
       )
     `);
     return result.rows;
