@@ -261,7 +261,10 @@ function imprimirEstaVentaDesdeModal() {
 }
 
 async function emitirTicketPresencial(event) {
-  const btn = event.target;
+  // 🛑 EVITA QUE LA PÁGINA SE RECARGUE Y TE SAQUE DEL SISTEMA
+  if (event) event.preventDefault();
+
+  const btn = event.currentTarget || event.target;
   const sorteo_id = Number(document.getElementById('venta-sorteo').value);
   const nombre = document.getElementById('venta-nombre').value.trim();
   const dni = document.getElementById('venta-dni').value.trim();
@@ -324,7 +327,8 @@ async function emitirTicketPresencial(event) {
         total: `S/ ${(sorteo.precio_jugada * exitos).toFixed(2)}`,
         tickets: ticketsVenta
       });
-      // RESET
+      
+      // RESET del formulario
       document.getElementById('venta-nombre').value = '';
       document.getElementById('venta-dni').value = '';
       document.getElementById('venta-telefono').value = '';
@@ -337,7 +341,14 @@ async function emitirTicketPresencial(event) {
       }
       setCamposVentaEditables(true);
       calcularTotal();
-      if (typeof cargarDatosGlobales === 'function') await cargarDatosGlobales();
+
+      // 🔄 ACTUALIZA LA TABLA DE ÚLTIMAS VENTAS AL INSTANTE
+      if (typeof cargarDatosGlobales === 'function') {
+        await cargarDatosGlobales();
+        ventasFiltradas = globalData.tickets || [];
+        paginaVentas = 1;
+        renderizarTablaVentas();
+      }
     } else if (cantidad > 0) {
       console.warn('No se emitió ningún ticket.');
     }
@@ -349,6 +360,7 @@ async function emitirTicketPresencial(event) {
     btn.disabled = false;
   }
 }
+
 /* ============================================================
    ✅ LÓGICA DE REVISIÓN MANUAL
    ============================================================ */
