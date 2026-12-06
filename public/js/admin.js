@@ -160,7 +160,10 @@ async function cargarDatosGlobales() {
       <td>S/ ${s.precio_jugada}</td>
       <td>${fechaLimite}</td>
       <td>${s.activo ? 'Activo' : 'Inactivo'}</td>
-      <td><button onclick="editarSorteo(${s.id})" class="btn-edit">Editar</button></td>
+      <td>
+        <button onclick="editarSorteo(${s.id})" class="btn-edit" style="background:#FDDD00; color:#333; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-right:5px;">Editar</button>
+        <button onclick="eliminarSorteo(${s.id})" class="btn-delete" style="background:#DC3545; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Eliminar</button>
+      </td>
     </tr>`;
     optionsSorteos += `<option value="${s.id}">${s.nombre} (S/ ${s.precio_jugada})</option>`;
   });
@@ -549,6 +552,32 @@ function cerrarModalSorteo() {
 
 function editarSorteo(id) {
   abrirModalSorteo(id);
+}
+
+// ✅ NUEVO: Función para eliminar un sorteo
+async function eliminarSorteo(id) {
+  if (!confirm('¿Estás seguro que deseas eliminar este sorteo? Esta acción no se puede deshacer.')) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/admin/sorteos/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-key': adminKey }
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert('✅ ' + (data.message || 'Sorteo eliminado correctamente'));
+      await cargarDatosGlobales(); // Recargar la tabla
+    } else {
+      alert('⚠️ ' + (data.error || 'Error al eliminar el sorteo'));
+    }
+  } catch (err) {
+    console.error('Error al eliminar:', err);
+    alert('❌ Error de conexión con el servidor.');
+  }
 }
 
 async function subirImagenSorteo(tipo) {
