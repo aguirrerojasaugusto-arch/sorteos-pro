@@ -124,7 +124,7 @@ function inicializarCarrusel() {
   }
 }
 
-// ✅ FUNCIÓN MODIFICADA PARA EL CARRUSEL INFINITO Y HOVER
+// ✅ FUNCIÓN PARA EL CARRUSEL INFINITO Y HOVER
 function inicializarBolas() {
   const logos = state.bootstrap.bolas_logos || [];
   const container = document.querySelector('.menu-bolas');
@@ -232,6 +232,7 @@ function inyectarModalTickets() {
             <thead>
               <tr>
                 <th>Sorteo</th>
+                <!-- ✅ AQUÍ YA ESTÁ CORREGIDO A "FECHA DEL SORTEO" -->
                 <th>Fecha del Sorteo</th>
                 <th>Código de Ticket</th>
               </tr>
