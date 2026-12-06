@@ -10,11 +10,27 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
 body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 100vh; }
 
-/* HEADER */
-.site-header { padding: 20px 20px 0 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+/* =========================================
+   HEADER (AHORA ES FIJO AL HACER SCROLL)
+   ========================================= */
+.site-header { 
+  padding: 20px 20px 15px 20px; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: flex-start; 
+  gap: 10px; 
+  
+  /* ✅ PROPIEDADES PARA MANTENERLO FIJO */
+  position: sticky;
+  top: 0;
+  z-index: 1000; /* Asegura que pase por encima de las imágenes */
+  background-color: var(--bg-light); /* Fondo sólido para que no se transparente el contenido */
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05); /* Sombra sutil para separarlo */
+}
+
 .btn-volver { display: inline-block; text-decoration: none; color: var(--tinka-green); font-weight: bold; background: white; padding: 8px 16px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s; font-size: 0.9rem; }
 .btn-volver:hover { background: var(--tinka-green); color: white; }
-.site-title { color: var(--tinka-green); font-size: 1.8rem; margin-bottom: 10px; }
+.site-title { color: var(--tinka-green); font-size: 1.8rem; margin-bottom: 0; /* Ajustado para el nuevo padding */ }
 
 /* CONTENEDOR PRINCIPAL */
 .main-container { display: flex; max-width: 1200px; margin: 1rem auto 2rem; gap: 1.5rem; padding: 0 1rem; align-items: stretch; }
@@ -43,10 +59,10 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 /* ✅ AQUÍ ESTÁ LA CORRECCIÓN DE LAS IMÁGENES */
 .card-img { 
   width: 100%; 
-  height: 200px;        /* Aumentamos un poco la altura para que se vea mejor */
-  object-fit: contain;  /* Contiene la imagen completa sin recortarla */
-  background: #f8f9fa;  /* Fondo gris claro por si la imagen es vertical */
-  padding: 6px;         /* Un pequeño margen para que respire */
+  height: 200px;        
+  object-fit: contain;  
+  background: #f8f9fa;  
+  padding: 6px;         
 }
 
 .card-content { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
