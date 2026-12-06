@@ -45,6 +45,7 @@ function cambiarVista(viewId, element) {
     usuarios: 'Usuarios',
     sorteos: 'Sorteos',
     ventas: 'Ventas',
+    clientes: '👤 Clientes', // ✅ NUEVO TÍTULO
     'revision-manual': '📋 Revisión Manual'
   };
   document.getElementById('page-title').textContent = titles[viewId] || viewId;
@@ -54,6 +55,9 @@ function cambiarVista(viewId, element) {
   }
   if (viewId === 'revision-manual') {
     cargarRevisionManual();
+  }
+  if (viewId === 'clientes') { // ✅ CARGAR CLIENTES
+    cargarClientes();
   }
   cerrarSidebar();
 }
@@ -282,7 +286,6 @@ function verCaptura(token, cliente, dni, monto, codigo3d, capturaUrl) {
   const btnAprobar = document.getElementById('btn-aprobar-captura');
   const btnRechazar = document.getElementById('btn-rechazar-captura');
 
-  // Limpiamos eventos previos clonando los botones (evita acumulación de eventos)
   const newBtnAprobar = btnAprobar.cloneNode(true);
   const newBtnRechazar = btnRechazar.cloneNode(true);
   btnAprobar.parentNode.replaceChild(newBtnAprobar, btnAprobar);
@@ -332,13 +335,11 @@ async function aprobarPago(token) {
     if (res.ok) {
       alert('✅ Pago aprobado exitosamente. Tickets generados.');
       
-      // Eliminación optimista: Quitamos la fila de la tabla inmediatamente
       const filas = document.querySelectorAll('#tbody-revision-manual tr');
       filas.forEach(fila => {
         if (fila.innerHTML.includes(token)) fila.remove();
       });
 
-      // Recargamos la lista en segundo plano para mantener consistencia
       cargarRevisionManual();
       await cargarDatosGlobales();
       return true;
@@ -372,7 +373,6 @@ async function rechazarPago(token) {
     if (res.ok) {
       alert('❌ Pago rechazado. Números liberados.');
       
-      // Eliminación optimista
       const filas = document.querySelectorAll('#tbody-revision-manual tr');
       filas.forEach(fila => {
         if (fila.innerHTML.includes(token)) fila.remove();
@@ -490,6 +490,92 @@ async function guardarPromos() {
   }
 }
 
+// ✅ NUEVO: GESTIÓN DE CLIENTES
+async function cargarClientes() {
+  const tbody = document.getElementById('tbody-clientes');
+  if (!tbody) return;
+
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Cargando clientes...</td></tr>';
+
+  try {
+    const res = await fetch('/api/admin/clientes', { headers: { 'x-admin-key': adminKey } });
+    if (!res.ok) throw new Error('Error al cargar clientes');
+    
+    const clientes = await res.json();
+    
+    if (clientes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No hay clientes registrados.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = clientes.map(c => `
+      <tr>
+        <td>${c.dni}</td>
+        <td>${c.nombre || '-'}</td>
+        <td>${c.telefono || '-'}</td>
+        <td>${c.departamento || '-'}</td>
+        <td>
+          <button onclick="editarCliente('${c.dni}')" class="btn-edit" style="background:#FDDD00; color:#333; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-right:5px;">Editar</button>
+          <button onclick="eliminarCliente('${c.dni}')" class="btn-delete" style="background:#DC3545; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Eliminar</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Error de conexión al cargar clientes.</td></tr>';
+  }
+}
+
+window.editarCliente = async function(dni) {
+  const nuevoNombre = prompt('Ingrese el nuevo nombre del cliente:');
+  if (nuevoNombre === null) return; 
+  
+  const nuevoTelefono = prompt('Ingrese el nuevo teléfono:');
+  if (nuevoTelefono === null) return;
+  
+  const nuevoDepartamento = prompt('Ingrese el nuevo departamento:');
+  if (nuevoDepartamento === null) return;
+
+  try {
+    const res = await fetch(`/api/admin/clientes/${dni}`, {
+      method: 'PUT',
+      headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: nuevoNombre, telefono: nuevoTelefono, departamento: nuevoDepartamento })
+    });
+    
+    if (res.ok) {
+      alert('✅ Cliente actualizado correctamente');
+      cargarClientes();
+    } else {
+      const err = await res.json();
+      alert('❌ Error al actualizar: ' + (err.error || 'Desconocido'));
+    }
+  } catch (e) {
+    alert('Error de conexión al actualizar cliente.');
+  }
+};
+
+window.eliminarCliente = async function(dni) {
+  if (!confirm('¿Estás seguro de que deseas eliminar a este cliente? Esta acción no se puede deshacer.')) return;
+
+  try {
+    const res = await fetch(`/api/admin/clientes/${dni}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-key': adminKey }
+    });
+
+    if (res.ok) {
+      alert('✅ Cliente eliminado correctamente');
+      cargarClientes();
+    } else {
+      const err = await res.json();
+      alert('❌ Error al eliminar: ' + (err.error || 'Desconocido'));
+    }
+  } catch (e) {
+    alert('Error de conexión al eliminar cliente.');
+  }
+};
+
 // --- UI HELPERS ---
 function showPreview(e, url) {
   const preview = document.getElementById('hover-preview');
@@ -572,7 +658,7 @@ async function eliminarSorteo(id) {
 
     if (res.ok) {
       alert('✅ ' + (data.message || 'Sorteo eliminado correctamente'));
-      await cargarDatosGlobales(); // Recargar la tabla
+      await cargarDatosGlobales();
     } else {
       alert('⚠️ ' + (data.error || 'Error al eliminar el sorteo'));
     }

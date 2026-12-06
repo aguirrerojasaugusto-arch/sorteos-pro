@@ -39,7 +39,7 @@ router.post('/config', async (req, res) => {
       contacto_telefono, contacto_direccion,
       redes_facebook, redes_youtube, redes_tiktok,
       logo_marca,
-      yape_numero, yape_titular // ✅ NUEVOS CAMPOS
+      yape_numero, yape_titular
     } = req.body;
     
     if (brand_name !== undefined) await appRepo.updateConfig('brand_name', brand_name);
@@ -51,7 +51,6 @@ router.post('/config', async (req, res) => {
     if (redes_tiktok !== undefined) await appRepo.updateConfig('redes_tiktok', redes_tiktok);
     if (logo_marca !== undefined) await appRepo.updateConfig('logo_marca', logo_marca);
     
-    // ✅ NUEVO: Guardar Yape
     if (yape_numero !== undefined) await appRepo.updateConfig('yape_numero', yape_numero);
     if (yape_titular !== undefined) await appRepo.updateConfig('yape_titular', yape_titular);
     
@@ -119,13 +118,11 @@ router.post('/sorteos', async (req, res) => {
   }
 });
 
-// ✅ NUEVO: Ruta para eliminar un sorteo
 router.delete('/sorteos/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (!id) throw new Error('ID de sorteo inválido');
 
-    // Verificamos si tiene tickets vendidos
     const tieneVentas = await appRepo.hasTicketsBySorteo(id);
     if (tieneVentas) {
       throw new Error('No se puede eliminar el sorteo porque ya tiene tickets vendidos. Te sugerimos desactivarlo en su lugar.');
@@ -158,10 +155,47 @@ router.get('/usuarios', async (req, res) => {
 });
 
 // ============================================================
+// ✅ NUEVAS RUTAS: GESTIÓN DE CLIENTES
+// ============================================================
+router.get('/clientes', async (req, res) => {
+  try {
+    res.json(await userRepo.getAllClients());
+  } catch (e) {
+    console.error('❌ Error en /clientes:', e.message);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+router.put('/clientes/:dni', async (req, res) => {
+  try {
+    const { dni } = req.params;
+    const { nombre, telefono, departamento } = req.body;
+    if (!dni) throw new Error('DNI es requerido');
+
+    await userRepo.updateClient(dni, { nombre, telefono, departamento });
+    res.json({ ok: true, message: 'Cliente actualizado correctamente' });
+  } catch (e) {
+    console.error('❌ Error al actualizar cliente:', e.message);
+    res.status(400).json({ error: e.message });
+  }
+});
+
+router.delete('/clientes/:dni', async (req, res) => {
+  try {
+    const { dni } = req.params;
+    if (!dni) throw new Error('DNI es requerido');
+
+    await userRepo.deleteClient(dni);
+    res.json({ ok: true, message: 'Cliente eliminado correctamente' });
+  } catch (e) {
+    console.error('❌ Error al eliminar cliente:', e.message);
+    res.status(400).json({ error: e.message });
+  }
+});
+
+// ============================================================
 // ✅ Panel de Revisión Manual de Pagos Yape
 // ============================================================
-
-// GET /api/admin/pagos/revision-manual
 router.get('/pagos/revision-manual', async (req, res) => {
   try {
     const result = await db.execute(`
@@ -178,7 +212,6 @@ router.get('/pagos/revision-manual', async (req, res) => {
   }
 });
 
-// POST /api/admin/pagos/:token/aprobar
 router.post('/pagos/:token/aprobar', async (req, res) => {
   try {
     const { token } = req.params;
@@ -215,7 +248,6 @@ router.post('/pagos/:token/aprobar', async (req, res) => {
   }
 });
 
-// POST /api/admin/pagos/:token/rechazar
 router.post('/pagos/:token/rechazar', async (req, res) => {
   try {
     const { token } = req.params;

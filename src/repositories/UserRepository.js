@@ -29,7 +29,6 @@ export class UserRepository {
     return res.rows[0] || null;
   }
 
-  // ✅ COALESCE/NULLIF: si llega vacío, NO pisa el dato ya guardado
   async saveOrUpdateClient(dni, nombreCompleto, telefono, departamento) {
     const emailTemp = `cliente_${dni}@juegayana.temp`;
     await this.db.execute({
@@ -64,5 +63,31 @@ export class UserRepository {
       'SELECT id, email, nombre, dni, telefono, saldo, creado_en FROM users ORDER BY id DESC'
     );
     return res.rows;
+  }
+
+  // ✅ NUEVO: Obtener todos los clientes (que no sean admin ni cuentas especiales)
+  async getAllClients() {
+    const res = await this.db.execute(
+      "SELECT id, nombre, dni, telefono, departamento, creado_en FROM users WHERE dni IS NOT NULL AND dni != '' ORDER BY creado_en DESC"
+    );
+    return res.rows;
+  }
+
+  // ✅ NUEVO: Actualizar datos de un cliente
+  async updateClient(dni, data) {
+    await this.db.execute({
+      sql: `UPDATE users 
+            SET nombre = ?, telefono = ?, departamento = ?
+            WHERE dni = ?`,
+      args: [data.nombre, data.telefono, data.departamento, dni]
+    });
+  }
+
+  // ✅ NUEVO: Eliminar un cliente
+  async deleteClient(dni) {
+    await this.db.execute({
+      sql: `DELETE FROM users WHERE dni = ?`,
+      args: [dni]
+    });
   }
 }
