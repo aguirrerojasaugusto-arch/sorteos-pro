@@ -45,7 +45,7 @@ function cambiarVista(viewId, element) {
     usuarios: 'Usuarios',
     sorteos: 'Sorteos',
     ventas: 'Ventas',
-    clientes: '👤 Clientes', // ✅ NUEVO TÍTULO
+    clientes: '👤 Clientes',
     'revision-manual': '📋 Revisión Manual'
   };
   document.getElementById('page-title').textContent = titles[viewId] || viewId;
@@ -56,7 +56,7 @@ function cambiarVista(viewId, element) {
   if (viewId === 'revision-manual') {
     cargarRevisionManual();
   }
-  if (viewId === 'clientes') { // ✅ CARGAR CLIENTES
+  if (viewId === 'clientes') {
     cargarClientes();
   }
   cerrarSidebar();
@@ -186,7 +186,6 @@ async function cargarDatosGlobales() {
   if (typeof initVentas === 'function') initVentas();
   if (typeof initMedia === 'function') initMedia();
 
-  // ✅ Cargar contador de revisión manual
   cargarContadorRevisionManual();
 }
 
@@ -490,7 +489,7 @@ async function guardarPromos() {
   }
 }
 
-// ✅ NUEVO: GESTIÓN DE CLIENTES
+// ✅ NUEVO: GESTIÓN DE CLIENTES (CON MODAL)
 async function cargarClientes() {
   const tbody = document.getElementById('tbody-clientes');
   if (!tbody) return;
@@ -507,6 +506,9 @@ async function cargarClientes() {
       tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No hay clientes registrados.</td></tr>';
       return;
     }
+
+    // Guardamos los clientes en memoria para usarlos en el modal de edición
+    window.clientesList = clientes;
 
     tbody.innerHTML = clientes.map(c => `
       <tr>
@@ -526,32 +528,59 @@ async function cargarClientes() {
   }
 }
 
-window.editarCliente = async function(dni) {
-  const nuevoNombre = prompt('Ingrese el nuevo nombre del cliente:');
-  if (nuevoNombre === null) return; 
+// ✅ NUEVA FUNCIÓN: Abrir modal de edición con datos cargados
+window.editarCliente = function(dni) {
+  const cliente = window.clientesList?.find(c => c.dni === dni);
+  if (!cliente) return alert('Cliente no encontrado');
+
+  document.getElementById('edit-dni').value = cliente.dni;
+  document.getElementById('edit-dni-visual').value = cliente.dni;
+  document.getElementById('edit-nombre').value = cliente.nombre || '';
+  document.getElementById('edit-telefono').value = cliente.telefono || '';
+  document.getElementById('edit-departamento').value = cliente.departamento || '';
+
+  document.getElementById('modal-editar-cliente').classList.remove('hidden');
+};
+
+window.cerrarModalEditarCliente = function() {
+  document.getElementById('modal-editar-cliente').classList.add('hidden');
+};
+
+// ✅ NUEVA FUNCIÓN: Guardar cambios desde el modal
+window.guardarEdicionCliente = async function(event) {
+  event.preventDefault();
+  const dni = document.getElementById('edit-dni').value;
+  const btn = event.target.querySelector('.btn-save');
   
-  const nuevoTelefono = prompt('Ingrese el nuevo teléfono:');
-  if (nuevoTelefono === null) return;
-  
-  const nuevoDepartamento = prompt('Ingrese el nuevo departamento:');
-  if (nuevoDepartamento === null) return;
+  const body = {
+    nombre: document.getElementById('edit-nombre').value.trim(),
+    telefono: document.getElementById('edit-telefono').value.trim(),
+    departamento: document.getElementById('edit-departamento').value.trim()
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
 
   try {
     const res = await fetch(`/api/admin/clientes/${dni}`, {
       method: 'PUT',
       headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nombre: nuevoNombre, telefono: nuevoTelefono, departamento: nuevoDepartamento })
+      body: JSON.stringify(body)
     });
     
     if (res.ok) {
       alert('✅ Cliente actualizado correctamente');
-      cargarClientes();
+      cerrarModalEditarCliente();
+      cargarClientes(); // Recargar tabla
     } else {
       const err = await res.json();
       alert('❌ Error al actualizar: ' + (err.error || 'Desconocido'));
     }
   } catch (e) {
     alert('Error de conexión al actualizar cliente.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Guardar Cambios';
   }
 };
 

@@ -336,6 +336,44 @@
     </div>
   </div>
 
+  <!-- ✅ MODAL: EDITAR CLIENTE -->
+  <div id="modal-editar-cliente" class="modal-overlay hidden">
+    <div class="modal-content">
+      <h2>✏️ Editar Cliente</h2>
+      <form id="form-editar-cliente" onsubmit="guardarEdicionCliente(event)">
+        <input type="hidden" id="edit-dni" />
+        
+        <div class="form-group">
+          <label>DNI (No modificable)</label>
+          <input type="text" id="edit-dni-visual" readonly style="background-color: #f0f0f0; cursor: not-allowed;" />
+        </div>
+
+        <div class="form-group">
+          <label>Nombre Completo</label>
+          <input type="text" id="edit-nombre" required />
+        </div>
+
+        <div class="form-group">
+          <label>Teléfono / Celular</label>
+          <input type="text" id="edit-telefono" />
+        </div>
+
+        <div class="form-group">
+          <label>Departamento</label>
+          <select id="edit-departamento">
+            <option value="">Selecciona un departamento...</option>
+            <option>AMAZONAS</option><option>ANCASH</option><option>APURÍMAC</option><option>AREQUIPA</option><option>AYACUCHO</option><option>CAJAMARCA</option><option>CALLAO</option><option>CUSCO</option><option>HUANCAVELICA</option><option>HUÁNUCO</option><option>ICA</option><option>JUNÍN</option><option>LA LIBERTAD</option><option>LAMBAYEQUE</option><option>LIMA</option><option>LORETO</option><option>MADRE DE DIOS</option><option>MOQUEGUA</option><option>PASCO</option><option>PIURA</option><option>PUNO</option><option>SAN MARTÍN</option><option>TACNA</option><option>TUMBES</option><option>UCAYALI</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-save">💾 Guardar Cambios</button>
+          <button type="button" class="btn-cancel" onclick="cerrarModalEditarCliente()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- HOVER PREVIEW -->
   <div id="hover-preview" class="hover-preview" style="display:none;">
     <img id="hover-preview-img" class="hover-preview-img" src="" />
