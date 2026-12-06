@@ -71,9 +71,21 @@ router.post('/carrusel', async (req, res) => {
   }
 });
 
+// ✅ MODIFICADO: Ahora soporta arreglo de bolas
 router.post('/bolas', async (req, res) => {
   try {
-    res.json(await appRepo.updateBolaLogo(req.body.posicion, req.body.url_imagen));
+    if (req.body.bolas && Array.isArray(req.body.bolas)) {
+      // Nuevo formato: actualizar múltiples bolas
+      for (const b of req.body.bolas) {
+        await appRepo.updateBolaLogo(b.posicion, b.url_imagen);
+      }
+      res.json({ ok: true, message: 'Bolas actualizadas' });
+    } else if (req.body.posicion !== undefined) {
+      // Formato antiguo de compatibilidad: una sola bola
+      res.json(await appRepo.updateBolaLogo(req.body.posicion, req.body.url_imagen));
+    } else {
+      throw new Error('Formato de datos inválido para bolas');
+    }
   } catch (e) {
     console.error('❌ Error en /bolas:', e.message);
     res.status(400).json({ error: e.message });

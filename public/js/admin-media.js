@@ -7,12 +7,19 @@
 let urlsCarrusel = [];
 let urlsBanners = [];
 let urlsPromos = [];
+let urlsBolas = {}; // ✅ NUEVO: Objeto para guardar las URLs de las bolas
 let carruselCount = 0;
 let bannerCount = 0;
 let promoCount = 0;
 
 function initMedia() {
-  // Generar slots de bolas (8 fijos)
+  // ✅ MODIFICADO: Cargar bolas existentes antes de generar slots
+  urlsBolas = {};
+  if (globalData.bolas_logos && Array.isArray(globalData.bolas_logos)) {
+    globalData.bolas_logos.forEach(b => {
+      urlsBolas[b.posicion] = b.url_imagen;
+    });
+  }
   generarSlotsBolas();
 
   // Cargar y generar slots de carrusel
@@ -39,21 +46,87 @@ function initMedia() {
 // ============================================================
 function generarSlotsBolas() {
   const container = document.getElementById('bolas-container');
-  if (!container || container.children.length > 0) return; // Ya generados
+  if (!container) return;
+  
+  // ✅ MODIFICADO: Limpiamos el contenedor para poder renderizar las imágenes cargadas
+  container.innerHTML = ''; 
 
   for (let i = 1; i <= 8; i++) {
+    const url = urlsBolas[i] || '';
     const slot = document.createElement('div');
     slot.className = 'upload-slot';
     slot.innerHTML = `
       <div class="file-input-wrapper">
         <label>Bola ${i}</label>
-        <img id="preview-bola-${i}" class="preview-img-dinamica" />
+        <img id="preview-bola-${i}" class="preview-img-dinamica${url ? ' d-block' : ''}" src="${url}" />
         <input type="file" id="file-bola-${i}" accept="image/*" onchange="subirLogoBola(${i})" />
       </div>
     `;
     container.appendChild(slot);
   }
 }
+
+// ✅ NUEVA FUNCIÓN: Subir imagen de la bola
+async function subirLogoBola(posicion) {
+  const file = document.getElementById('file-bola-' + posicion).files[0];
+  if (!file) return;
+  
+  const formData = new FormData();
+  formData.append('imagen', file);
+  
+  try {
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'x-admin-key': adminKey },
+      body: formData
+    });
+    if (res.ok) {
+      const data = await res.json();
+      urlsBolas[posicion] = data.url;
+      
+      // Actualizar la previsualización inmediatamente
+      const imgPreview = document.getElementById('preview-bola-' + posicion);
+      if (imgPreview) {
+        imgPreview.src = data.url;
+        imgPreview.classList.add('d-block');
+      }
+    } else {
+      alert(`❌ Error al subir imagen:\n${await leerError(res)}`);
+    }
+  } catch (e) {
+    alert('Error de conexión con el servidor');
+  }
+}
+
+// ✅ NUEVA FUNCIÓN: Guardar todas las bolas en el backend
+async function guardarBolas() {
+  const bolas = [];
+  for (let i = 1; i <= 8; i++) {
+    if (urlsBolas[i]) {
+      bolas.push({ posicion: i, url_imagen: urlsBolas[i] });
+    }
+  }
+
+  try {
+    const res = await fetch('/api/admin/bolas', {
+      method: 'POST',
+      headers: { 'x-admin-key': adminKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bolas }) // Enviamos el arreglo completo
+    });
+    if (res.ok) {
+      alert('✅ Logos de las bolas actualizados');
+      await cargarDatosGlobales(); // 🔄 Recarga automática
+    } else {
+      alert('❌ Error al guardar bolas:\n' + await leerError(res));
+    }
+  } catch (e) {
+    alert('Error de conexión');
+  }
+}
+
+// Hacerlas globales para que funcionen con el HTML
+window.subirLogoBola = subirLogoBola;
+window.guardarBolas = guardarBolas;
 
 // ============================================================
 // CARRUSEL
