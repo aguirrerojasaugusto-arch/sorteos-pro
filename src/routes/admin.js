@@ -277,18 +277,5 @@ router.post('/pagos/:token/rechazar', async (req, res) => {
     res.status(500).json({ error: e.message });
   }
 });
-// ✅ RUTA TEMPORAL PARA LIMPIAR LA BASE DE DATOS DE TURSO
-router.get('/limpiar-todo-temp', async (req, res) => {
-  try {
-    await db.execute('DELETE FROM tickets');
-    await db.execute('DELETE FROM pagos_pendientes');
-    await db.execute('DELETE FROM pagos_recibidos');
-    await db.execute('DELETE FROM sorteos');
-    await db.execute("DELETE FROM users WHERE email LIKE '%@juegayana.temp'");
-    
-    res.json({ ok: true, message: 'Base de datos de PRODUCCIÓN (Turso) limpiada exitosamente.' });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
+
 export default router;
