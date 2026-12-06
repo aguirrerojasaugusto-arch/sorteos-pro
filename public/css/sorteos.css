@@ -3,7 +3,8 @@
   --tinka-green: #007B4B;
   --tinka-red: #D31145;
   --tinka-text: #333;
-  --bg-light: #F0F2F5;
+  /* ✅ FONDO CAMBIADO: Un tono crema cálido que resalta los bordados y las tarjetas blancas */
+  --bg-light: #FCF9F2; 
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; }
