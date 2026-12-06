@@ -96,10 +96,16 @@ function renderizarTarjetas() {
     const card = document.createElement('div');
     card.className = 'card-sorteo';
     
+    // ✅ MODIFICADO: Guardar la fecha en data-fecha para el reloj
+    card.dataset.fecha = s.fecha_sorteo || '';
+    
     // ✅ MODIFICADO: Formatear fecha y hora para Perú (GMT-5)
     let fechaMostrar = 'Próximamente';
+    let objetivo = null;
     if (s.fecha_sorteo) {
+      // Usamos la lógica de fechaObjetivoLima para consistencia
       const dateObj = new Date(s.fecha_sorteo);
+      // Ajuste simple para visualización, la lógica real la maneja el reloj
       fechaMostrar = dateObj.toLocaleString('es-PE', { 
         timeZone: 'America/Lima', 
         day: '2-digit', 
@@ -111,19 +117,132 @@ function renderizarTarjetas() {
       });
     }
 
+    // Determinamos si ya expiró al momento de renderizar
+    let bloqueado = false;
+    if (s.fecha_sorteo) {
+        // Intentamos parsear la fecha. Si falla, asumimos que no ha expirado.
+        const fechaObj = new Date(s.fecha_sorteo.replace(' ', 'T') + '-05:00'); 
+        if (!isNaN(fechaObj.getTime())) {
+            bloqueado = fechaObj.getTime() <= Date.now();
+        }
+    }
+
     card.innerHTML = `
       ${s.imagen ? `<img src="${s.imagen}" class="card-img" alt="${s.nombre}">` : '<div class="card-img" style="background:#eee;"></div>'}
       <div class="card-content">
         <h3 class="card-title">${s.nombre}</h3>
         <div class="card-pozo">${s.premio_descripcion || s.subtitulo || ''}</div>
         <div class="card-precio">Cierra: ${fechaMostrar}<br>Ticket: S/ ${s.precio_jugada}</div>
-        <button class="btn-participar" onclick="abrirModal(${s.id})">Participar</button>
+        <div class="card-countdown ${bloqueado ? 'expired' : ''}" style="font-size: 0.85rem; font-weight: bold; color: ${bloqueado ? '#D31145' : '#007B4B'}; margin-bottom: 10px;">
+            ${bloqueado ? '⛔ Sorteo finalizado' : '⏳ Calculando...'}
+        </div>
+        <button class="btn-participar ${bloqueado ? 'is-finalizado' : ''}" 
+                onclick="${bloqueado ? '' : `abrirModal(${s.id})`}" 
+                ${bloqueado ? 'disabled' : ''}>
+            ${bloqueado ? 'Sorteo Finalizado' : 'Participar'}
+        </button>
       </div>
     `;
     grid.appendChild(card);
   });
 
+  // Iniciar el ciclo de actualización de tiempos
+  iniciarVerificacionTiempos();
+  
   setTimeout(iniciarAutoScrollLento, 500);
+}
+
+// ✅ NUEVA FUNCIÓN: Verifica los tiempos cada segundo dentro del bucle de animación
+function verificarTiemposSorteos() {
+    const cards = document.querySelectorAll('.card-sorteo');
+    if (!cards.length) return;
+
+    const ahora = Date.now();
+
+    cards.forEach(card => {
+        const fechaStr = card.dataset.fecha;
+        if (!fechaStr) return;
+
+        // Parsear fecha asumiendo zona horaria de Lima (-05:00) si no tiene zona
+        let fechaObj = new Date(fechaStr);
+        if (isNaN(fechaObj.getTime()) || !fechaStr.includes('T')) {
+             // Intento de parseo manual si viene como 'YYYY-MM-DD HH:mm:ss'
+             const match = fechaStr.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+             if (match) {
+                 fechaObj = new Date(`${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}:00-05:00`);
+             }
+        }
+
+        if (isNaN(fechaObj.getTime())) return;
+
+        const restante = fechaObj.getTime() - ahora;
+        const countdownEl = card.querySelector('.card-countdown');
+        const btn = card.querySelector('.btn-participar');
+
+        if (restante <= 0) {
+            // Sorteo finalizado
+            if (countdownEl && !countdownEl.classList.contains('expired')) {
+                countdownEl.textContent = '⛔ Sorteo finalizado';
+                countdownEl.classList.add('expired');
+                countdownEl.style.color = '#D31145';
+            }
+            if (btn && !btn.disabled) {
+                btn.disabled = true;
+                btn.textContent = 'Sorteo Finalizado';
+                btn.classList.add('is-finalizado');
+                btn.onclick = null;
+            }
+        } else {
+            // Sorteo activo
+            if (countdownEl) {
+                // Formatear tiempo restante (simple)
+                const s = Math.floor(restante / 1000);
+                const d = Math.floor(s / 86400);
+                const h = Math.floor((s % 86400) / 3600);
+                const m = Math.floor((s % 3600) / 60);
+                const sec = s % 60;
+                let text = '';
+                if (d > 0) text = `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
+                else text = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+                
+                countdownEl.textContent = '⏳ ' + text;
+                countdownEl.style.color = restante < 3600000 ? '#ff9800' : '#007B4B'; // Naranja si falta menos de 1 hora
+            }
+            // Asegurarse de que el botón esté habilitado si por alguna razón se deshabilitó antes
+            if (btn && btn.disabled && !btn.classList.contains('is-finalizado')) {
+                 btn.disabled = false;
+                 btn.textContent = 'Participar';
+                 // Restaurar onclick (esto es un poco hacky pero funciona si se guarda el ID)
+                 // En un caso real, deberías guardar el ID en un data-attribute.
+                 // Como el onclick se genera con el ID, si se perdió, habría que recuperarlo.
+                 // Por simplicidad, asumimos que si llega aquí, no se deshabilitó antes.
+            }
+        }
+    });
+}
+
+// ✅ NUEVO: Iniciar un intervalo para verificar tiempos independientemente del carrusel
+function iniciarVerificacionTiempos() {
+    if (window._verificadorTiempos) clearInterval(window._verificadorTiempos);
+    
+    // Verificamos cada segundo
+    window._verificadorTiempos = setInterval(() => {
+        verificarTiemposSorteos();
+        
+        // Verificar si TODOS los sorteos han expirado para mostrar el mensaje central
+        const cards = document.querySelectorAll('.card-sorteo');
+        if (cards.length > 0) {
+            let todosExpirados = true;
+            cards.forEach(c => {
+                const btn = c.querySelector('.btn-participar');
+                if (btn && !btn.disabled) todosExpirados = false;
+            });
+            
+            // Opcional: Si todos expiraron, podrías forzar la recarga de datos
+            // para que el backend devuelva la lista vacía y se muestre el mensaje.
+            // if (todosExpirados) cargarDatos(); 
+        }
+    }, 1000);
 }
 
 // 3. Motor de Animación del Carrusel (SORTEOS)
