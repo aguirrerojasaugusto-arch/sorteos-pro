@@ -67,6 +67,31 @@ function renderizarTarjetas() {
   if (!grid) return;
   grid.innerHTML = '';
   
+  // ✅ NUEVO: Ocultar carrusel si no hay sorteos
+  if (!state.sorteos || state.sorteos.length === 0) {
+    const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
+    if (wrapper) wrapper.style.display = 'none';
+    
+    const title = document.querySelector('.section-title');
+    if (title) {
+      title.textContent = 'No hay sorteos disponibles por el momento.';
+      title.style.textAlign = 'center';
+      title.style.marginTop = '2rem';
+      title.style.color = '#666';
+    }
+    return;
+  }
+
+  // Si hay sorteos, mostramos el carrusel normalmente
+  const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
+  if (wrapper) wrapper.style.display = 'flex';
+  const title = document.querySelector('.section-title');
+  if (title) {
+    title.textContent = 'Sorteos Disponibles';
+    title.style.textAlign = 'left';
+    title.style.color = ''; 
+  }
+
   state.sorteos.forEach(s => {
     const card = document.createElement('div');
     card.className = 'card-sorteo';
