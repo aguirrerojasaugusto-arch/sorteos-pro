@@ -1,6 +1,11 @@
 let adminKey = '';
 let globalData = {};
 
+// ✅ Variables para la paginación de clientes
+let paginaClientes = 1;
+const itemsPorPaginaClientes = 5;
+let clientesFiltrados = [];
+
 // --- AUTENTICACIÓN ---
 function login() {
   const pass = document.getElementById('admin-pass').value;
@@ -489,7 +494,7 @@ async function guardarPromos() {
   }
 }
 
-// ✅ NUEVO: GESTIÓN DE CLIENTES (CON MODAL)
+// ✅ NUEVO: GESTIÓN DE CLIENTES (CON PAGINACIÓN Y BUSCADOR)
 async function cargarClientes() {
   const tbody = document.getElementById('tbody-clientes');
   if (!tbody) return;
@@ -502,15 +507,33 @@ async function cargarClientes() {
     
     const clientes = await res.json();
     
-    if (clientes.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No hay clientes registrados.</td></tr>';
-      return;
-    }
-
-    // Guardamos los clientes en memoria para usarlos en el modal de edición
+    // Guardamos los clientes en memoria y reseteamos la paginación
     window.clientesList = clientes;
+    clientesFiltrados = clientes.slice();
+    paginaClientes = 1;
+    
+    renderizarTablaClientes();
 
-    tbody.innerHTML = clientes.map(c => `
+  } catch (e) {
+    console.error(e);
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Error de conexión al cargar clientes.</td></tr>';
+  }
+}
+
+// ✅ NUEVA FUNCIÓN: Renderizar tabla con paginación
+function renderizarTablaClientes() {
+  const tbody = document.getElementById('tbody-clientes');
+  if (!tbody) return;
+
+  const totalPaginas = Math.ceil(clientesFiltrados.length / itemsPorPaginaClientes) || 1;
+  const inicio = (paginaClientes - 1) * itemsPorPaginaClientes;
+  const fin = inicio + itemsPorPaginaClientes;
+  const clientesAMostrar = clientesFiltrados.slice(inicio, fin);
+
+  if (clientesFiltrados.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No se encontraron clientes.</td></tr>';
+  } else {
+    tbody.innerHTML = clientesAMostrar.map(c => `
       <tr>
         <td>${c.dni}</td>
         <td>${c.nombre || '-'}</td>
@@ -522,11 +545,47 @@ async function cargarClientes() {
         </td>
       </tr>
     `).join('');
-  } catch (e) {
-    console.error(e);
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Error de conexión al cargar clientes.</td></tr>';
   }
+
+  const infoPagina = document.getElementById('info-pagina-clientes');
+  const btnPrev = document.getElementById('btn-prev-clientes');
+  const btnNext = document.getElementById('btn-next-clientes');
+  
+  if (infoPagina) infoPagina.textContent = `Página ${paginaClientes} de ${totalPaginas}`;
+  if (btnPrev) btnPrev.disabled = paginaClientes === 1;
+  if (btnNext) btnNext.disabled = paginaClientes === totalPaginas;
 }
+
+// ✅ NUEVA FUNCIÓN: Buscador inteligente de clientes
+window.filtrarClientes = function() {
+  const query = document.getElementById('search-clientes').value.toLowerCase().trim();
+  
+  if (!query) {
+    clientesFiltrados = window.clientesList.slice();
+  } else {
+    clientesFiltrados = window.clientesList.filter(c => {
+      const dni = c.dni ? c.dni.toString() : '';
+      const nombre = c.nombre ? c.nombre.toLowerCase() : '';
+      const telefono = c.telefono ? c.telefono.toString() : '';
+      const depto = c.departamento ? c.departamento.toLowerCase() : '';
+      
+      return dni.includes(query) || nombre.includes(query) || telefono.includes(query) || depto.includes(query);
+    });
+  }
+  
+  paginaClientes = 1;
+  renderizarTablaClientes();
+};
+
+// ✅ NUEVA FUNCIÓN: Cambiar de página
+window.cambiarPaginaClientes = function(direccion) {
+  const totalPaginas = Math.ceil(clientesFiltrados.length / itemsPorPaginaClientes) || 1;
+  const nuevaPagina = paginaClientes + direccion;
+  if (nuevaPagina >= 1 && nuevaPagina <= totalPaginas) {
+    paginaClientes = nuevaPagina;
+    renderizarTablaClientes();
+  }
+};
 
 // ✅ NUEVA FUNCIÓN: Abrir modal de edición con datos cargados
 window.editarCliente = function(dni) {

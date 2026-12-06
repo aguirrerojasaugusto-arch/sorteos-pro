@@ -138,13 +138,17 @@
           </div>
         </section>
 
-        <!-- ✅ NUEVA VISTA: CLIENTES -->
+        <!-- ✅ NUEVA VISTA: CLIENTES CON BUSCADOR Y PAGINACIÓN -->
         <section id="view-clientes" class="section-view">
           <div class="card">
             <h2>👤 Lista de Clientes Registrados</h2>
-            <p style="color:#666; margin-bottom:1rem; font-size:0.9rem;">
-              Aquí puedes ver, editar o eliminar a los clientes que han comprado tickets.
-            </p>
+            
+            <!-- Buscador Inteligente -->
+            <div class="search-wrapper" style="margin-bottom: 1rem;">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search-clientes" class="custom-search" placeholder="Buscar por DNI, nombre, teléfono o departamento..." oninput="filtrarClientes()" />
+            </div>
+
             <div class="table-wrapper">
               <table>
                 <thead>
@@ -160,6 +164,13 @@
                   <tr><td colspan="5" style="text-align:center;">Cargando clientes...</td></tr>
                 </tbody>
               </table>
+            </div>
+
+            <!-- Paginación -->
+            <div class="pagination-container">
+              <button id="btn-prev-clientes" class="btn-pag" onclick="cambiarPaginaClientes(-1)">Anterior</button>
+              <span id="info-pagina-clientes" class="pagination-info">Página 1 de 1</span>
+              <button id="btn-next-clientes" class="btn-pag" onclick="cambiarPaginaClientes(1)">Siguiente</button>
             </div>
           </div>
         </section>
