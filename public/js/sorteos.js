@@ -67,7 +67,7 @@ function renderizarTarjetas() {
   if (!grid) return;
   grid.innerHTML = '';
   
-  // ✅ NUEVO: Ocultar carrusel si no hay sorteos
+  // ✅ MODIFICADO: Ocultar carrusel si no hay sorteos disponibles
   if (!state.sorteos || state.sorteos.length === 0) {
     const wrapper = document.querySelector('.carrusel-sorteos-wrapper');
     if (wrapper) wrapper.style.display = 'none';

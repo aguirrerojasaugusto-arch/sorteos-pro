@@ -46,8 +46,13 @@ export class AppRepository {
     return result.rows;
   }
 
+  // ✅ MODIFICADO: Filtra sorteos activos y que la fecha no haya pasado
   async getSorteosActivos() {
-    const result = await this._db.execute('SELECT * FROM sorteos WHERE activo = 1');
+    const result = await this._db.execute(`
+      SELECT * FROM sorteos 
+      WHERE activo = 1 
+      AND (fecha_sorteo IS NULL OR fecha_sorteo = '' OR datetime(fecha_sorteo) > datetime('now', 'localtime'))
+    `);
     return result.rows;
   }
 
@@ -77,7 +82,6 @@ export class AppRepository {
     }
   }
 
-  // ✅ NUEVO: Verificar si un sorteo tiene tickets vendidos
   async hasTicketsBySorteo(sorteoId) {
     const result = await this._db.execute({
       sql: 'SELECT COUNT(*) as total FROM tickets WHERE sorteo_id = ?',
@@ -86,7 +90,6 @@ export class AppRepository {
     return result.rows[0].total > 0;
   }
 
-  // ✅ NUEVO: Eliminar un sorteo por ID
   async deleteSorteo(sorteoId) {
     await this._db.execute({
       sql: 'DELETE FROM sorteos WHERE id = ?',
@@ -193,7 +196,6 @@ export class AppRepository {
     return result.rows;
   }
 
-  // ⚠️ DEPRECATED: Se mantiene por compatibilidad
   async getTicketPendienteByMontoYape(montoExacto, exec = null) {
     const e = exec || this._db;
     const result = await e.execute({
@@ -203,7 +205,6 @@ export class AppRepository {
     return result.rows[0] || null;
   }
 
-  // ⚠️ DEPRECATED: Se mantiene por compatibilidad
   async actualizarEstadoPago(ticketId, estado, datos = {}, exec = null) {
     const e = exec || this._db;
     const updates = ['estado_pago = ?'];
@@ -312,7 +313,6 @@ export class AppRepository {
     return result.rows;
   }
 
-  // ⚠️ DEPRECATED: Se mantiene por compatibilidad
   async logYapeWebhook(montoRecibido, smsBody, ticketId, estado) {
     const result = await this._db.execute({
       sql: `INSERT INTO yape_webhook_logs (monto_recibido, sms_body, ticket_id, estado) VALUES (?, ?, ?, ?) RETURNING *`,
@@ -321,7 +321,6 @@ export class AppRepository {
     return result.rows[0];
   }
 
-  // ⚠️ DEPRECATED: Se mantiene por compatibilidad
   async limpiarTicketsExpirados(minutos = 15) {
     const result = await this._db.execute({
       sql: `DELETE FROM tickets WHERE estado_pago = 'pendiente' AND creado_en < datetime('now', '-${minutos} minutes')`,
@@ -330,7 +329,6 @@ export class AppRepository {
     return result.rows.length;
   }
 
-  // ✅ NUEVO: Buscar pago pendiente VERIFICANDO por monto y código 3d (Escenario B)
   async getPagoPendienteVerificando(monto, codigo3d) {
     const r = await this._db.execute({
       sql: `SELECT * FROM pagos_pendientes
@@ -344,7 +342,6 @@ export class AppRepository {
     return r.rows[0] || null;
   }
 
-  // ✅ NUEVO: Obtener pagos en revisión manual (para Panel Admin)
   async getPagosRevisionManual() {
     const r = await this._db.execute({
       sql: `SELECT * FROM pagos_pendientes
