@@ -599,122 +599,123 @@ router.get('/pago-pendiente/:token/status', async (req, res) => {
 });
 
 // ------------------------------------------------------------
-// POST /api/public/yape/sms-webhook
+// ✅ WEBHOOK (Modificado para aceptar la ruta de MacroDroid)
 // ------------------------------------------------------------
-router.post(
-  '/yape/sms-webhook',
-  express.json({ type: ['application/json', 'application/*+json'] }),
-  express.urlencoded({ extended: true }),
-  express.text({ type: ['text/plain', 'text/*'] }),
-  async (req, res) => {
-    try {
-      const expected = process.env.MACRODROID_WEBHOOK_SECRET;
-      const provided = req.query?.secret
-        || req.headers['x-webhook-secret']
-        || (req.body && typeof req.body === 'object' && req.body.secret);
-      if (!expected) {
-        console.warn('⚠️  MACRODROID_WEBHOOK_SECRET no configurado → webhook rechazado');
-        return res.status(503).json({ error: 'Webhook no configurado' });
-      }
-      if (!provided || String(provided) !== String(expected)) {
-        console.warn('Webhook SMS: secret inválido');
-        return res.status(401).json({ error: 'No autorizado' });
-      }
+const webhookHandler = async (req, res) => {
+  try {
+    console.log('📩 SMS RECIBIDO DESDE MACRODROID:', req.body);
 
-      let texto = '';
-      if (typeof req.body === 'string') {
-        texto = req.body;
-      } else if (req.body && typeof req.body === 'object') {
-        texto = req.body.texto || req.body.body || req.body.sms || req.body.message || req.body.fullMessage || '';
-      }
-      if (!texto || typeof texto !== 'string') {
-        return res.status(400).json({ error: 'Texto del SMS requerido', texto });
-      }
+    const expected = process.env.MACRODROID_WEBHOOK_SECRET;
+    const provided = req.query?.secret || req.query?.api_key 
+      || req.headers['x-webhook-secret']
+      || (req.body && typeof req.body === 'object' && (req.body.secret || req.body.api_key));
 
-      const monto = extraerMontoDeSMS(texto);
-      if (!monto) {
-        return res.status(400).json({ error: 'No se encontró un monto S/ en el SMS', texto });
-      }
+    if (!expected) {
+      console.warn('⚠️  MACRODROID_WEBHOOK_SECRET no configurado → webhook rechazado');
+      return res.status(503).json({ error: 'Webhook no configurado' });
+    }
+    if (!provided || String(provided) !== String(expected)) {
+      console.warn('Webhook SMS: secret inválido');
+      return res.status(401).json({ error: 'No autorizado' });
+    }
 
-      const codigoInfo = extraerCodigoOperacion(texto);
-      if (!codigoInfo) {
-        console.warn(`⚠️ SMS sin código de operación detectable: "${texto.slice(0, 120)}"`);
-      }
+    let texto = '';
+    if (typeof req.body === 'string') {
+      texto = req.body;
+    } else if (req.body && typeof req.body === 'object') {
+      texto = req.body.texto || req.body.body || req.body.sms || req.body.message || req.body.fullMessage || '';
+    }
+    if (!texto || typeof texto !== 'string') {
+      return res.status(400).json({ error: 'Texto del SMS requerido', texto });
+    }
 
-      const insertRec = await db.execute({
-        sql: `INSERT INTO pagos_recibidos (monto, codigo_operacion, codigo_3d, sms_texto, estado)
-              VALUES (?, ?, ?, ?, 'LIBRE')
-              RETURNING *`,
-        args: [monto, codigoInfo?.completo || null, codigoInfo?.tresDigitos || null, texto]
+    const monto = extraerMontoDeSMS(texto);
+    if (!monto) {
+      return res.status(400).json({ error: 'No se encontró un monto S/ en el SMS', texto });
+    }
+
+    const codigoInfo = extraerCodigoOperacion(texto);
+    if (!codigoInfo) {
+      console.warn(`⚠️ SMS sin código de operación detectable: "${texto.slice(0, 120)}"`);
+    }
+
+    const insertRec = await db.execute({
+      sql: `INSERT INTO pagos_recibidos (monto, codigo_operacion, codigo_3d, sms_texto, estado)
+            VALUES (?, ?, ?, ?, 'LIBRE')
+            RETURNING *`,
+      args: [monto, codigoInfo?.completo || null, codigoInfo?.tresDigitos || null, texto]
+    });
+    const rec = insertRec.rows[0];
+
+    let matched = null;
+    if (codigoInfo?.tresDigitos) {
+      const matchB = await db.execute({
+        sql: `SELECT * FROM pagos_pendientes
+              WHERE monto_unico = ?
+                AND codigo_cliente_3d = ?
+                AND estado_verificacion = 'VERIFICANDO'
+                AND estado IN ('pendiente','verificando','comprobante_subido')
+                AND expira_en > datetime('now')
+              ORDER BY creado_en DESC LIMIT 1`,
+        args: [monto, codigoInfo.tresDigitos]
       });
-      const rec = insertRec.rows[0];
-
-      let matched = null;
-      if (codigoInfo?.tresDigitos) {
-        const matchB = await db.execute({
-          sql: `SELECT * FROM pagos_pendientes
-                WHERE monto_unico = ?
-                  AND codigo_cliente_3d = ?
-                  AND estado_verificacion = 'VERIFICANDO'
-                  AND estado IN ('pendiente','verificando','comprobante_subido')
-                  AND expira_en > datetime('now')
-                ORDER BY creado_en DESC LIMIT 1`,
-          args: [monto, codigoInfo.tresDigitos]
-        });
-        if (matchB.rows.length > 0) {
-          matched = matchB.rows[0];
-          console.log(`✅ Escenario B detectado: pago #${matched.id} matched con SMS`);
-        }
+      if (matchB.rows.length > 0) {
+        matched = matchB.rows[0];
+        console.log(`✅ Escenario B detectado: pago #${matched.id} matched con SMS`);
       }
+    }
 
-      if (!matched) {
-        const matchMonto = await db.execute({
-          sql: `SELECT * FROM pagos_pendientes
-                WHERE monto_unico = ?
-                  AND estado IN ('pendiente','comprobante_subido')
-                  AND expira_en > datetime('now')
-                ORDER BY creado_en DESC LIMIT 1`,
-          args: [monto]
-        });
-        if (matchMonto.rows.length > 0) {
-          matched = matchMonto.rows[0];
-          console.log(`⚠️ Match solo por monto (sin código): pago #${matched.id}`);
-        }
+    if (!matched) {
+      const matchMonto = await db.execute({
+        sql: `SELECT * FROM pagos_pendientes
+              WHERE monto_unico = ?
+                AND estado IN ('pendiente','comprobante_subido')
+                AND expira_en > datetime('now')
+              ORDER BY creado_en DESC LIMIT 1`,
+        args: [monto]
+      });
+      if (matchMonto.rows.length > 0) {
+        matched = matchMonto.rows[0];
+        console.log(`⚠️ Match solo por monto (sin código): pago #${matched.id}`);
       }
+    }
 
-      if (!matched) {
-        console.log(`📭 SMS recibido (monto S/ ${monto}) sin pago pendiente asociado → queda LIBRE`);
-        return res.json({ matched: false, monto, codigo_3d: codigoInfo?.tresDigitos, pago_recibido_id: rec.id });
-      }
+    if (!matched) {
+      console.log(`📭 SMS recibido (monto S/ ${monto}) sin pago pendiente asociado → queda LIBRE`);
+      return res.json({ matched: false, monto, codigo_3d: codigoInfo?.tresDigitos, pago_recibido_id: rec.id });
+    }
 
-      if (matched.estado === 'validado') {
-        await db.execute({
-          sql: `UPDATE pagos_recibidos SET estado='CONCILIADO_MANUALMENTE', pago_pendiente_id=? WHERE id=?`,
-          args: [matched.id, rec.id]
-        });
-        console.log(`🔄 SMS atrasado conciliado manualmente para pago #${matched.id}`);
-        return res.json({ matched: true, already_validated: true, pago_id: matched.id });
-      }
-
+    if (matched.estado === 'validado') {
       await db.execute({
-        sql: `UPDATE pagos_recibidos SET estado='CONSUMIDO', pago_pendiente_id=? WHERE id=?`,
+        sql: `UPDATE pagos_recibidos SET estado='CONCILIADO_MANUALMENTE', pago_pendiente_id=? WHERE id=?`,
         args: [matched.id, rec.id]
       });
-      await sorteoService.validarPagoPendiente(matched, texto, codigoInfo?.completo);
-
-      res.json({
-        matched: true,
-        pago_id: matched.id,
-        monto,
-        codigo_3d: codigoInfo?.tresDigitos,
-        escenario: matched.estado_verificacion === 'VERIFICANDO' ? 'B' : 'A'
-      });
-    } catch (e) {
-      console.error('Error en webhook SMS:', e);
-      res.status(500).json({ error: safeMsg(e) });
+      console.log(`🔄 SMS atrasado conciliado manualmente para pago #${matched.id}`);
+      return res.json({ matched: true, already_validated: true, pago_id: matched.id });
     }
+
+    await db.execute({
+      sql: `UPDATE pagos_recibidos SET estado='CONSUMIDO', pago_pendiente_id=? WHERE id=?`,
+      args: [matched.id, rec.id]
+    });
+    await sorteoService.validarPagoPendiente(matched, texto, codigoInfo?.completo);
+
+    res.json({
+      matched: true,
+      pago_id: matched.id,
+      monto,
+      codigo_3d: codigoInfo?.tresDigitos,
+      escenario: matched.estado_verificacion === 'VERIFICANDO' ? 'B' : 'A'
+    });
+  } catch (e) {
+    console.error('Error en webhook SMS:', e);
+    res.status(500).json({ error: safeMsg(e) });
   }
-);
+};
+
+// ✅ Enganchamos el handler a ambas rutas
+router.post('/yape/sms-webhook', express.json({ type: ['application/json', 'application/*+json'] }), express.urlencoded({ extended: true }), express.text({ type: ['text/plain', 'text/*'] }), webhookHandler);
+router.post('/validar-pago-yape', express.json({ type: ['application/json', 'application/*+json'] }), express.urlencoded({ extended: true }), express.text({ type: ['text/plain', 'text/*'] }), webhookHandler);
 
 // ============================================================
 // ✅ ADMIN: Aprobar/Rechazar revisión manual
