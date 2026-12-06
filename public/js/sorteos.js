@@ -4,7 +4,8 @@ const state = {
   config: {},
   sorteoActual: null,
   pagoToken: null,
-  pollInterval: null
+  pollInterval: null,
+  progresoInterval: null // ✅ NUEVO: Para la barra de progreso
 };
 
 // Variables para la animación del carrusel (SORTEOS)
@@ -192,8 +193,8 @@ window.abrirModal = function(id) {
   document.getElementById('inp-cantidad').value = 1;
   actualizarTotal();
 
-  document.getElementById('pago-numero').textContent = state.config?.yape_numero || '993 897 647';
-  document.getElementById('pago-nombre').textContent = state.config?.yape_titular || 'Artesanía Mariposita';
+  document.getElementById('pago-numero').textContent = state.config?.yape_numero || 'Cargando...';
+  document.getElementById('pago-nombre').textContent = state.config?.yape_titular || 'Cargando...';
 
   // Limpiar formulario
   document.getElementById('inp-dni').value = '';
@@ -204,7 +205,6 @@ window.abrirModal = function(id) {
   document.getElementById('dni-status').textContent = '';
   document.getElementById('dni-status').className = 'status-badge';
   
-  // ✅ Aseguramos que los campos empiecen desbloqueados
   bloquearCampos(false);
   
   document.getElementById('form-compra').classList.remove('hidden');
@@ -221,9 +221,17 @@ window.abrirModal = function(id) {
 };
 
 window.cerrarModalCompra = function() {
+  // Si la barra de progreso está activa (no ha llegado al 100%), bloqueamos el cierre
+  const barra = document.getElementById('barra-progreso-validacion');
+  if (barra && barra.style.width !== '100%' && barra.style.width !== '0%') {
+    alert('⏳ Por favor, espera a que termine la validación del pago antes de cerrar.');
+    return;
+  }
+
   document.getElementById('modal-compra').classList.add('hidden');
   document.getElementById('modal-compra').classList.remove('active');
   if (state.pollInterval) clearInterval(state.pollInterval);
+  if (state.progresoInterval) clearInterval(state.progresoInterval);
 };
 
 // 6. Controles de cantidad
@@ -243,10 +251,8 @@ function actualizarTotal() {
   document.getElementById('total-amount').textContent = total;
 }
 
-// ✅ NUEVA FUNCIÓN: Bloquear/Desbloquear campos del cliente
 function bloquearCampos(bloquear) {
   const inputs = ['inp-nombres', 'inp-apellidos', 'inp-celular'];
-  
   inputs.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
@@ -266,18 +272,16 @@ function bloquearCampos(bloquear) {
   }
 }
 
-// 7. Autocompletado por DNI (MODIFICADO)
+// 7. Autocompletado por DNI
 let dniTimer;
 document.getElementById('inp-dni')?.addEventListener('input', (e) => {
   const dni = e.target.value.trim();
   const status = document.getElementById('dni-status');
   
-  // Si el DNI está incompleto, limpiamos todo y desbloqueamos
   if (dni.length < 8) {
     status.textContent = '';
     status.className = 'status-badge';
     bloquearCampos(false);
-    
     document.getElementById('inp-nombres').value = '';
     document.getElementById('inp-apellidos').value = '';
     document.getElementById('inp-celular').value = '';
@@ -301,15 +305,10 @@ document.getElementById('inp-dni')?.addEventListener('input', (e) => {
         document.getElementById('inp-departamento').value = data.datos.departamento || '';
         status.textContent = '✓ Registrado';
         status.className = 'status-badge encontrado';
-        
-        // 🔒 Bloqueamos los campos
         bloquearCampos(true);
-        
       } else {
         status.textContent = '✗ Nuevo';
         status.className = 'status-badge nuevo';
-        
-        // 🔓 Desbloqueamos para que ingrese datos
         bloquearCampos(false);
       }
     } catch {
@@ -364,6 +363,87 @@ document.getElementById('form-compra')?.addEventListener('submit', async (e) => 
   }
 });
 
+// ✅ NUEVO: Lógica de la barra de progreso
+function iniciarProgreso() {
+  const barra = document.getElementById('barra-progreso-validacion');
+  const porcentajeTexto = document.getElementById('porcentaje-validacion');
+  const mensajeTexto = document.getElementById('mensaje-validacion');
+  const btnCerrar = document.querySelector('.modal-close-btn');
+  
+  if (!barra || !porcentajeTexto || !mensajeTexto) return;
+
+  if (btnCerrar) {
+    btnCerrar.style.pointerEvents = 'none';
+    btnCerrar.style.opacity = '0.5';
+  }
+
+  let progreso = 0;
+  barra.style.width = '0%';
+  barra.style.backgroundColor = '#007B4B';
+  porcentajeTexto.textContent = '0%';
+  mensajeTexto.textContent = 'Conectando con el banco...';
+  mensajeTexto.style.color = '#333';
+
+  clearInterval(state.progresoInterval);
+  state.progresoInterval = setInterval(() => {
+    if (progreso < 90) {
+      progreso += Math.floor(Math.random() * 5) + 1;
+      if (progreso > 90) progreso = 90;
+      
+      barra.style.width = progreso + '%';
+      porcentajeTexto.textContent = progreso + '%';
+
+      if (progreso > 20 && progreso < 50) {
+        mensajeTexto.textContent = 'Verificando código de operación...';
+      } else if (progreso >= 50 && progreso < 80) {
+        mensajeTexto.textContent = 'Buscando confirmación del SMS...';
+      } else if (progreso >= 80) {
+        mensajeTexto.textContent = 'Casi listo, generando tus tickets...';
+      }
+    }
+  }, 800);
+}
+
+function finalizarProgresoExitoso() {
+  const barra = document.getElementById('barra-progreso-validacion');
+  const porcentajeTexto = document.getElementById('porcentaje-validacion');
+  const mensajeTexto = document.getElementById('mensaje-validacion');
+  const btnCerrar = document.querySelector('.modal-close-btn');
+  
+  clearInterval(state.progresoInterval);
+  if (barra) barra.style.width = '100%';
+  if (porcentajeTexto) porcentajeTexto.textContent = '100%';
+  if (mensajeTexto) {
+    mensajeTexto.textContent = '✅ ¡Pago Validado! Generando tickets...';
+    mensajeTexto.style.color = '#007B4B';
+  }
+  
+  if (btnCerrar) {
+    btnCerrar.style.pointerEvents = 'auto';
+    btnCerrar.style.opacity = '1';
+  }
+}
+
+function finalizarProgresoError(mensaje) {
+  const barra = document.getElementById('barra-progreso-validacion');
+  const porcentajeTexto = document.getElementById('porcentaje-validacion');
+  const mensajeTexto = document.getElementById('mensaje-validacion');
+  const btnCerrar = document.querySelector('.modal-close-btn');
+  
+  clearInterval(state.progresoInterval);
+  if (barra) barra.style.backgroundColor = '#D31145';
+  if (porcentajeTexto) porcentajeTexto.textContent = '❌';
+  if (mensajeTexto) {
+    mensajeTexto.textContent = '❌ ' + (mensaje || 'Error en la validación.');
+    mensajeTexto.style.color = '#D31145';
+  }
+  
+  if (btnCerrar) {
+    btnCerrar.style.pointerEvents = 'auto';
+    btnCerrar.style.opacity = '1';
+  }
+}
+
 // 9. Polling y Temporizador
 function iniciarPolling(expiraEn) {
   const tiempoEl = document.getElementById('val-tiempo');
@@ -401,7 +481,8 @@ function iniciarPolling(expiraEn) {
       
       if (estadoUpper === 'VALIDADO' || estadoUpper === 'CONCILIADO_MANUALMENTE') {
         clearInterval(state.pollInterval);
-        mostrarExito(data.tickets || []);
+        finalizarProgresoExitoso(); // ✅ Completar barra
+        setTimeout(() => mostrarExito(data.tickets || []), 1500);
       } else if (estadoUpper === 'REVISION_MANUAL') {
         estadoEl.innerHTML = '🔍 El administrador está revisando tu captura. Espera un momento...';
         estadoEl.style.color = '#2196f3';
@@ -462,6 +543,8 @@ document.getElementById('btn-validar-codigo')?.addEventListener('click', async (
   btn.textContent = 'Validando...';
   msg.textContent = '🔍 Consultando con el banco...';
   msg.style.color = '#2196f3';
+  
+  iniciarProgreso(); // ✅ Iniciar barra
 
   try {
     const res = await fetch(`/api/public/pago-pendiente/${state.pagoToken}/codigo`, {
@@ -474,16 +557,19 @@ document.getElementById('btn-validar-codigo')?.addEventListener('click', async (
     if (!res.ok) throw new Error(data.error || 'Código incorrecto');
 
     if (data.estado === 'validado') {
+      finalizarProgresoExitoso(); // ✅ Completar barra
       msg.textContent = '✅ ¡Código correcto! Pago validado.';
       msg.style.color = 'green';
       clearInterval(state.pollInterval);
-      mostrarExito(data.tickets || []);
+      setTimeout(() => mostrarExito(data.tickets || []), 1500);
     } else if (data.estado === 'verificando') {
       msg.textContent = `⏳ ${data.message}`;
       msg.style.color = '#2196f3';
       input.value = '';
+      finalizarProgresoExitoso(); // El SMS aún no llega, pero el código se registró
     }
   } catch (err) {
+    finalizarProgresoError(err.message); // ✅ Mostrar error en la barra
     msg.textContent = '❌ ' + err.message;
     msg.style.color = 'red';
   } finally {
