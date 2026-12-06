@@ -46,17 +46,23 @@ export class AppRepository {
     return result.rows;
   }
 
-  // ✅ CORREGIDO: Ahora compara la hora de Perú (GMT-5) con la fecha de cierre
+  // ✅ SOLUCIÓN DEFINITIVA: Calculamos la hora en Perú desde Node y la comparamos
   async getSorteosActivos() {
-    const result = await this._db.execute(`
-      SELECT * FROM sorteos 
-      WHERE activo = 1 
-      AND (
-        fecha_sorteo IS NULL 
-        OR fecha_sorteo = '' 
-        OR datetime(fecha_sorteo, '-5 hours') > datetime('now', '-5 hours')
-      )
-    `);
+    // Calculamos la hora actual en Perú (Restamos 5 horas a la hora UTC)
+    const ahoraPeru = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().slice(0, 19).replace('T', ' ');
+
+    const result = await this._db.execute({
+      sql: `
+        SELECT * FROM sorteos 
+        WHERE activo = 1 
+        AND (
+          fecha_sorteo IS NULL 
+          OR fecha_sorteo = '' 
+          OR REPLACE(fecha_sorteo, 'T', ' ') > ?
+        )
+      `,
+      args: [ahoraPeru]
+    });
     return result.rows;
   }
 
