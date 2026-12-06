@@ -642,3 +642,7 @@ body.kino-theme {
     font-size: 0.8rem;
   }
 }
+/* Forzar un fondo beige muy claro */
+body.kino-theme {
+  background-color: #FCF9F2; /* Beige cálido */
+}
