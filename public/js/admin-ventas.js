@@ -121,27 +121,9 @@ function inyectarBotonesImpresion() {
   // Intencionalmente vacío
 }
 
+// ✅ MODIFICADO: Se desactiva la inyección automática para que no duplique el botón en el menú
 function inyectarMenuImprimir() {
-  if (document.getElementById('menu-imprimir')) return;
-  const sel = '.sidebar a, .sidebar button, aside a, aside button, nav a, nav button, .menu a, .menu button, .sidebar li, aside li, nav li';
-  const items = Array.from(document.querySelectorAll(sel));
-  let ref = items.find(el => /Venta de Tickets/i.test((el.textContent || '').trim()) && (el.textContent || '').trim().length < 40);
-  if (!ref) ref = items[items.length - 1];
-  if (!ref) return;
-
-  const clon = ref.cloneNode(true);
-  clon.id = 'menu-imprimir';
-  clon.removeAttribute('href');
-  clon.removeAttribute('data-section');
-  clon.onclick = (e) => { e.preventDefault(); e.stopPropagation(); abrirHojaImpresionTodos(); };
-  clon.style.cursor = 'pointer';
-
-  const icon = clon.querySelector('.menu-icon, i, svg, .icon');
-  if (icon) icon.textContent = '🖨️'; else clon.insertAdjacentHTML('afterbegin', '<span class="menu-icon">🖨️</span> ');
-  const txt = clon.childNodes;
-  for (let n of txt) { if (n.nodeType === 3 && /Venta de Tickets/i.test(n.textContent)) n.textContent = ' Imprimir Tickets'; }
-  if (!/Imprimir Tickets/.test(clon.textContent)) clon.append(' Imprimir Tickets');
-  ref.insertAdjacentElement('afterend', clon);
+  return; // El botón ahora está fijo en el HTML debajo de Revisión Manual
 }
 
 /* ---------- TABLA / FILTRO ---------- */
@@ -313,7 +295,7 @@ async function emitirTicketPresencial(event) {
           celular: t.cliente_telefono || telefono,
           departamento: t.cliente_departamento || departamento,
           sorteo: sorteo.nombre,
-          fechaSorteo: sorteo.fecha_sorteo ? new Date(sorteo.fecha_sorteo).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'Por definir' // ✅ NUEVO CAMPO
+          fechaSorteo: sorteo.fecha_sorteo ? new Date(sorteo.fecha_sorteo).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'Por definir'
         });
       } else {
         const errData = await res.json().catch(() => ({}));
@@ -330,7 +312,7 @@ async function emitirTicketPresencial(event) {
         celular: telefono,
         departamento: departamento,
         sorteo: sorteo.nombre,
-        fechaSorteo: sorteo.fecha_sorteo ? new Date(sorteo.fecha_sorteo).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'Por definir', // ✅ NUEVO CAMPO
+        fechaSorteo: sorteo.fecha_sorteo ? new Date(sorteo.fecha_sorteo).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'Por definir',
         total: `S/ ${(sorteo.precio_jugada * exitos).toFixed(2)}`,
         tickets: ticketsVenta
       });
@@ -367,7 +349,7 @@ async function emitirTicketPresencial(event) {
 }
 
 /* ============================================================
-   ✅ LÓGICA DE REVISIÓN MANUAL
+   ✅ LÓGICA DE REVISIÓN MANUAL (RESTAURADA)
    ============================================================ */
 let revisionInterval = null;
 
@@ -485,7 +467,6 @@ window.abrirModalCaptura = function(token, url, nombre, dni, monto) {
   document.getElementById('modal-captura').classList.remove('hidden');
 };
 
-// ✅ CORREGIDO: Funciones para mostrar la imagen flotante
 function showPreview(e, url) {
   const preview = document.getElementById('hover-preview');
   const img = document.getElementById('hover-preview-img');
