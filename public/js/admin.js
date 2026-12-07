@@ -671,9 +671,15 @@ window.guardarEdicionCliente = async function(event) {
     });
     
     if (res.ok) {
-      alert('✅ Cliente actualizado correctamente');
+      alert('✅ Cliente y tickets actualizados correctamente');
       cerrarModalEditarCliente();
-      cargarClientes(); // Recargar tabla
+      
+      // ✅ MODIFICADO AQUÍ: 
+      // Recargamos los datos globales (esto actualiza la tabla de "Últimas Ventas" de inmediato)
+      await cargarDatosGlobales(); 
+      
+      // Recargamos la tabla de clientes para ver el cambio reflejado en la lista
+      cargarClientes(); 
     } else {
       const err = await res.json();
       alert('❌ Error al actualizar: ' + (err.error || 'Desconocido'));
