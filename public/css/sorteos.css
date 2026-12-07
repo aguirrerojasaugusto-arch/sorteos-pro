@@ -194,25 +194,18 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 }
 
 /* =========================================
-   ✅ PERSONAJE FLOTANTE PEGADO AL CONTENEDOR
+   ✅ PESTAÑA LATERAL (SOLO TEXTO)
    ========================================= */
 .personaje-flotante {
   position: fixed;
-  /* ✅ LA MAGIA ESTÁ AQUÍ: 
-     Calcula la mitad de la pantalla menos la mitad del contenedor (1200px / 2 = 600px)
-     Le restamos 80px para que la pestaña quede justo al lado izquierdo de la caja blanca */
-  left: calc(50% - 680px); 
-  top: 240px; /* Altura donde aparece el personaje */
+  /* Para que quede pegado al borde izquierdo de la pantalla */
+  left: 0; 
+  /* Altura en la que aparecerá */
+  top: 250px; 
   z-index: 999; 
   display: flex;
-  align-items: flex-start; 
+  align-items: center; 
   pointer-events: none; 
-}
-
-.personaje-flotante img {
-  height: 380px; /* Tamaño de la imagen */
-  object-fit: contain;
-  filter: drop-shadow(5px 5px 10px rgba(0,0,0,0.2)); 
 }
 
 .tab-participa {
@@ -220,31 +213,26 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
   color: var(--tinka-text);
   font-weight: 900;
   font-size: 1rem;
-  padding: 20px 10px;
-  writing-mode: vertical-rl; 
+  padding: 25px 12px;
+  writing-mode: vertical-rl; /* Lo hace vertical */
   text-orientation: mixed;
-  transform: rotate(180deg); 
-  border-radius: 10px 0 0 10px; /* Redondeado del lado izquierdo */
-  box-shadow: -2px 0px 8px rgba(0,0,0,0.15);
-  margin-right: -5px; /* Se pega a la imagen */
-  margin-top: 60px; /* Baja la pestaña para que quede en la mano del chico */
+  transform: rotate(180deg); /* Texto de abajo hacia arriba */
+  border-radius: 0 10px 10px 0; /* Redondeado del lado derecho */
+  box-shadow: 2px 2px 10px rgba(0,0,0,0.15);
   pointer-events: auto;
-  letter-spacing: 2px;
+  letter-spacing: 3px;
+  /* Efecto para que llame la atención */
+  animation: latidoPestaña 2s infinite ease-in-out;
 }
 
-/* Si la pantalla es más chica que 1360px, que no se salga de la pantalla */
-@media (max-width: 1360px) {
-  .personaje-flotante {
-    left: 0; /* Se pega al borde de la pantalla */
-  }
-  .tab-participa {
-    border-radius: 0 10px 10px 0; /* Redondeado del lado derecho */
-    margin-right: 0;
-    margin-left: -5px;
-  }
+/* Animación para que la pestaña se mueva suavemente */
+@keyframes latidoPestaña {
+  0% { transform: rotate(180deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.05) translateX(-5px); }
+  100% { transform: rotate(180deg) scale(1); }
 }
 
-/* Ocultar la persona en celulares para que no tape los sorteos */
+/* Ocultar la pestaña en celulares para que no tape el contenido */
 @media (max-width: 1200px) {
   .personaje-flotante {
     display: none;
