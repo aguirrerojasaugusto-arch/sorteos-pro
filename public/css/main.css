@@ -70,10 +70,8 @@ body.kino-theme {
   top: 0;
   z-index: 1000; 
   
-  /* ✅ EFECTO CRISTAL: Fondo semi-transparente con desenfoque para que no tape el contenido */
-  background: rgba(255, 255, 255, 0.85); 
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  /* ✅ SE ELIMINÓ EL FONDO BLANCO Y SE APLICA LA MISMA ANIMACIÓN DEL BODY */
+  animation: cambiarFondoConstante 40s infinite ease-in-out;
   
   border-bottom: 1px solid var(--kino-divider);
   padding: 1rem 2rem;
