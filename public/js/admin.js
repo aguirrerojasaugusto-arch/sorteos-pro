@@ -610,25 +610,6 @@ window.editarCliente = function(dni) {
   document.getElementById('edit-telefono').value = cliente.telefono || '';
   document.getElementById('edit-departamento').value = cliente.departamento || '';
 
-  // ✅ AGREGADO: Validaciones al abrir el modal
-  const telInput = document.getElementById('edit-telefono');
-  const nombreInput = document.getElementById('edit-nombre');
-  
-  // Remover listeners anteriores para evitar duplicados
-  telInput.replaceWith(telInput.cloneNode(true));
-  nombreInput.replaceWith(nombreInput.cloneNode(true));
-
-  const newTelInput = document.getElementById('edit-telefono');
-  const newNombreInput = document.getElementById('edit-nombre');
-
-  newTelInput.addEventListener('input', (e) => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 9);
-  });
-
-  newNombreInput.addEventListener('input', (e) => {
-    e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '').toUpperCase();
-  });
-
   document.getElementById('modal-editar-cliente').classList.remove('hidden');
 };
 
@@ -640,24 +621,12 @@ window.cerrarModalEditarCliente = function() {
 window.guardarEdicionCliente = async function(event) {
   event.preventDefault();
   const dni = document.getElementById('edit-dni').value;
-  const nombre = document.getElementById('edit-nombre').value.trim();
-  const telefono = document.getElementById('edit-telefono').value.trim();
-  const departamento = document.getElementById('edit-departamento').value.trim();
-
-  // ✅ VALIDACIÓN FINAL ANTES DE GUARDAR
-  if (telefono && telefono.length !== 9) {
-    return alert('El celular debe tener exactamente 9 dígitos numéricos.');
-  }
-  if (!nombre) {
-    return alert('El nombre no puede estar vacío.');
-  }
-
   const btn = event.target.querySelector('.btn-save');
   
   const body = {
-    nombre: nombre,
-    telefono: telefono,
-    departamento: departamento
+    nombre: document.getElementById('edit-nombre').value.trim(),
+    telefono: document.getElementById('edit-telefono').value.trim(),
+    departamento: document.getElementById('edit-departamento').value.trim()
   };
 
   btn.disabled = true;
@@ -671,15 +640,9 @@ window.guardarEdicionCliente = async function(event) {
     });
     
     if (res.ok) {
-      alert('✅ Cliente y tickets actualizados correctamente');
+      alert('✅ Cliente actualizado correctamente');
       cerrarModalEditarCliente();
-      
-      // ✅ MODIFICADO AQUÍ: 
-      // Recargamos los datos globales (esto actualiza la tabla de "Últimas Ventas" de inmediato)
-      await cargarDatosGlobales(); 
-      
-      // Recargamos la tabla de clientes para ver el cambio reflejado en la lista
-      cargarClientes(); 
+      cargarClientes(); // Recargar tabla
     } else {
       const err = await res.json();
       alert('❌ Error al actualizar: ' + (err.error || 'Desconocido'));

@@ -178,14 +178,27 @@ router.get('/clientes', async (req, res) => {
   }
 });
 
+// ✅ AQUÍ ESTÁ EL ÚNICO CAMBIO REALIZADO
 router.put('/clientes/:dni', async (req, res) => {
   try {
     const { dni } = req.params;
     const { nombre, telefono, departamento } = req.body;
     if (!dni) throw new Error('DNI es requerido');
 
+    // 1. Actualizar la tabla de clientes
     await userRepo.updateClient(dni, { nombre, telefono, departamento });
-    res.json({ ok: true, message: 'Cliente actualizado correctamente' });
+
+    // ✅ 2. NUEVO: Actualizar los tickets históricos para que reflejen los nuevos datos
+    await db.execute({
+      sql: `UPDATE tickets 
+            SET cliente_nombre = ?, 
+                cliente_telefono = ?, 
+                cliente_departamento = ? 
+            WHERE cliente_dni = ?`,
+      args: [nombre, telefono, departamento, dni]
+    });
+
+    res.json({ ok: true, message: 'Cliente y tickets actualizados correctamente' });
   } catch (e) {
     console.error('❌ Error al actualizar cliente:', e.message);
     res.status(400).json({ error: e.message });
