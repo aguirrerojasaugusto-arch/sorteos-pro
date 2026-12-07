@@ -194,13 +194,14 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 }
 
 /* =========================================
-   ✅ PESTAÑA LATERAL (SOLO TEXTO)
+   ✅ PESTAÑA LATERAL PEGADA AL CONTENEDOR
    ========================================= */
 .personaje-flotante {
   position: fixed;
-  /* Para que quede pegado al borde izquierdo de la pantalla */
-  left: 0; 
-  /* Altura en la que aparecerá */
+  /* ✅ LA MAGIA ESTÁ AQUÍ: 
+     Calcula el centro de la pantalla (50%) y le resta la mitad del contenedor (600px) 
+     y el ancho de la pestaña (unos 40px) para que quede justo al lado izquierdo. */
+  left: calc(50% - 640px); 
   top: 250px; 
   z-index: 999; 
   display: flex;
@@ -214,26 +215,35 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
   font-weight: 900;
   font-size: 1rem;
   padding: 25px 12px;
-  writing-mode: vertical-rl; /* Lo hace vertical */
+  writing-mode: vertical-rl; 
   text-orientation: mixed;
-  transform: rotate(180deg); /* Texto de abajo hacia arriba */
-  border-radius: 0 10px 10px 0; /* Redondeado del lado derecho */
-  box-shadow: 2px 2px 10px rgba(0,0,0,0.15);
+  transform: rotate(180deg); 
+  border-radius: 10px 0 0 10px; /* ✅ Cambiado para que el redondeado pegue con la caja */
+  box-shadow: -2px 2px 10px rgba(0,0,0,0.15); /* Sombra hacia la izquierda */
   pointer-events: auto;
   letter-spacing: 3px;
-  /* Efecto para que llame la atención */
   animation: latidoPestaña 2s infinite ease-in-out;
 }
 
-/* Animación para que la pestaña se mueva suavemente */
 @keyframes latidoPestaña {
   0% { transform: rotate(180deg) scale(1); }
   50% { transform: rotate(180deg) scale(1.05) translateX(-5px); }
   100% { transform: rotate(180deg) scale(1); }
 }
 
-/* Ocultar la pestaña en celulares para que no tape el contenido */
-@media (max-width: 1200px) {
+/* Si la pantalla es pequeña (como una laptop), la pegamos al borde para que no estorbe */
+@media (max-width: 1300px) {
+  .personaje-flotante {
+    left: 0;
+  }
+  .tab-participa {
+    border-radius: 0 10px 10px 0; /* Redondeado del lado derecho */
+    box-shadow: 2px 2px 10px rgba(0,0,0,0.15); /* Sombra hacia la derecha */
+  }
+}
+
+/* Ocultar la pestaña en celulares y tablets para que no tape el contenido */
+@media (max-width: 1100px) {
   .personaje-flotante {
     display: none;
   }
