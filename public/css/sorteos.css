@@ -194,22 +194,23 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 }
 
 /* =========================================
-   ✅ PERSONAJE FLOTANTE LATERAL
+   ✅ PERSONAJE FLOTANTE LATERAL (POSICIÓN CORREGIDA)
    ========================================= */
 .personaje-flotante {
   position: fixed;
   left: 0;
-  bottom: 0;
+  /* ✅ CAMBIAMOS 'bottom: 0' POR 'top' PARA SUBIRLO AL NIVEL DEL BANNER */
+  top: 220px; 
   z-index: 999; 
   display: flex;
-  align-items: flex-end; /* Alinea la imagen al fondo */
-  pointer-events: none; /* Para que no interfiera con los clics de la página */
+  /* ✅ Alineamos los elementos al centro para que la pestaña quede a media altura del chico */
+  align-items: center; 
+  pointer-events: none; 
 }
 
 .personaje-flotante img {
-  height: 400px; /* Ajusta el tamaño del chico según tu pantalla */
+  height: 400px; /* Tamaño del personaje */
   object-fit: contain;
-  /* Efecto de sombra para que resalte */
   filter: drop-shadow(5px 5px 10px rgba(0,0,0,0.2)); 
 }
 
@@ -219,12 +220,13 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
   font-weight: 900;
   font-size: 1rem;
   padding: 20px 10px;
-  writing-mode: vertical-rl; /* Texto vertical */
+  writing-mode: vertical-rl; 
   text-orientation: mixed;
-  transform: rotate(180deg); /* Gira el texto para que se lea de abajo hacia arriba */
+  transform: rotate(180deg); 
   border-radius: 0 10px 10px 0;
   box-shadow: 2px 0px 8px rgba(0,0,0,0.15);
-  margin-bottom: 220px; /* ✅ Sube la pestaña para que quede a la altura de la cabeza del chico */
+  /* ✅ Quitamos el margin-bottom gigante y lo ajustamos para que se pegue a la imagen */
+  margin-right: -5px; 
   pointer-events: auto;
   letter-spacing: 2px;
 }
