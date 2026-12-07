@@ -440,9 +440,33 @@ function bloquearCampos(bloquear) {
   }
 }
 
+// =========================================================
+// ✅ NUEVAS VALIDACIONES EN TIEMPO REAL (DNI, CELULAR, NOMBRES)
+// =========================================================
+
+// Validar Celular (Solo números, máximo 9)
+document.getElementById('inp-celular')?.addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 9);
+});
+
+// Validar Nombres (Solo letras y espacios, convertir a MAYÚSCULAS)
+document.getElementById('inp-nombres')?.addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '').toUpperCase();
+});
+
+// Validar Apellidos (Solo letras y espacios, convertir a MAYÚSCULAS)
+document.getElementById('inp-apellidos')?.addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '').toUpperCase();
+});
+
+// =========================================================
+
 // 7. Autocompletado por DNI
 let dniTimer;
 document.getElementById('inp-dni')?.addEventListener('input', (e) => {
+  // ✅ Validar DNI aquí también (solo números, max 8)
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
+  
   const dni = e.target.value.trim();
   const status = document.getElementById('dni-status');
   
@@ -467,8 +491,9 @@ document.getElementById('inp-dni')?.addEventListener('input', (e) => {
       const data = await res.json();
       
       if (data.encontrado) {
-        document.getElementById('inp-nombres').value = data.datos.nombres || '';
-        document.getElementById('inp-apellidos').value = data.datos.apellidos || '';
+        // ✅ Convertir a mayúsculas al autocompletar
+        document.getElementById('inp-nombres').value = (data.datos.nombres || '').toUpperCase();
+        document.getElementById('inp-apellidos').value = (data.datos.apellidos || '').toUpperCase();
         document.getElementById('inp-celular').value = data.datos.celular || '';
         document.getElementById('inp-departamento').value = data.datos.departamento || '';
         status.textContent = '✓ Registrado';
@@ -490,16 +515,29 @@ document.getElementById('inp-dni')?.addEventListener('input', (e) => {
 // 8. Submit Form (Crear Pago Pendiente)
 document.getElementById('form-compra')?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  
+  // ✅ VALIDACIÓN FINAL ANTES DE ENVIAR
+  const dni = document.getElementById('inp-dni').value.trim();
+  const celular = document.getElementById('inp-celular').value.trim();
+  const nombres = document.getElementById('inp-nombres').value.trim();
+  const apellidos = document.getElementById('inp-apellidos').value.trim();
+  const depto = document.getElementById('inp-departamento').value;
+
+  if (dni.length !== 8) return alert('El DNI debe tener exactamente 8 dígitos numéricos.');
+  if (celular && celular.length !== 9) return alert('El celular debe tener exactamente 9 dígitos numéricos.');
+  if (!nombres || !apellidos) return alert('Debes completar nombres y apellidos.');
+  if (!depto) return alert('Debes seleccionar un departamento.');
+
   const btn = document.querySelector('.btn-confirmar');
   btn.disabled = true;
   btn.textContent = 'Procesando...';
 
   const body = {
     sorteo_id: state.sorteoActual.id,
-    cliente_dni: document.getElementById('inp-dni').value.trim(),
-    cliente_nombre: `${document.getElementById('inp-nombres').value.trim()} ${document.getElementById('inp-apellidos').value.trim()}`.trim(),
-    cliente_telefono: document.getElementById('inp-celular').value.trim(),
-    cliente_departamento: document.getElementById('inp-departamento').value,
+    cliente_dni: dni,
+    cliente_nombre: `${nombres} ${apellidos}`.trim(),
+    cliente_telefono: celular,
+    cliente_departamento: depto,
     cantidad_tickets: Number(document.getElementById('inp-cantidad').value),
     cantidad_sorteos: 1
   };
