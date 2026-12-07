@@ -194,22 +194,23 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
 }
 
 /* =========================================
-   ✅ PERSONAJE FLOTANTE LATERAL (POSICIÓN CORREGIDA)
+   ✅ PERSONAJE FLOTANTE PEGADO AL CONTENEDOR
    ========================================= */
 .personaje-flotante {
   position: fixed;
-  left: 0;
-  /* ✅ CAMBIAMOS 'bottom: 0' POR 'top' PARA SUBIRLO AL NIVEL DEL BANNER */
-  top: 220px; 
+  /* ✅ LA MAGIA ESTÁ AQUÍ: 
+     Calcula la mitad de la pantalla menos la mitad del contenedor (1200px / 2 = 600px)
+     Le restamos 80px para que la pestaña quede justo al lado izquierdo de la caja blanca */
+  left: calc(50% - 680px); 
+  top: 240px; /* Altura donde aparece el personaje */
   z-index: 999; 
   display: flex;
-  /* ✅ Alineamos los elementos al centro para que la pestaña quede a media altura del chico */
-  align-items: center; 
+  align-items: flex-start; 
   pointer-events: none; 
 }
 
 .personaje-flotante img {
-  height: 400px; /* Tamaño del personaje */
+  height: 380px; /* Tamaño de la imagen */
   object-fit: contain;
   filter: drop-shadow(5px 5px 10px rgba(0,0,0,0.2)); 
 }
@@ -223,15 +224,27 @@ body { background-color: var(--bg-light); color: var(--tinka-text); min-height: 
   writing-mode: vertical-rl; 
   text-orientation: mixed;
   transform: rotate(180deg); 
-  border-radius: 0 10px 10px 0;
-  box-shadow: 2px 0px 8px rgba(0,0,0,0.15);
-  /* ✅ Quitamos el margin-bottom gigante y lo ajustamos para que se pegue a la imagen */
-  margin-right: -5px; 
+  border-radius: 10px 0 0 10px; /* Redondeado del lado izquierdo */
+  box-shadow: -2px 0px 8px rgba(0,0,0,0.15);
+  margin-right: -5px; /* Se pega a la imagen */
+  margin-top: 60px; /* Baja la pestaña para que quede en la mano del chico */
   pointer-events: auto;
   letter-spacing: 2px;
 }
 
-/* Ocultar la persona en celulares y tablets para que no tape el contenido */
+/* Si la pantalla es más chica que 1360px, que no se salga de la pantalla */
+@media (max-width: 1360px) {
+  .personaje-flotante {
+    left: 0; /* Se pega al borde de la pantalla */
+  }
+  .tab-participa {
+    border-radius: 0 10px 10px 0; /* Redondeado del lado derecho */
+    margin-right: 0;
+    margin-left: -5px;
+  }
+}
+
+/* Ocultar la persona en celulares para que no tape los sorteos */
 @media (max-width: 1200px) {
   .personaje-flotante {
     display: none;
