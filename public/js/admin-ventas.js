@@ -10,6 +10,29 @@ function initVentas() {
   inyectarBotonesImpresion();
   inyectarMenuImprimir();
   inicializarBusquedaDNIAdmin();
+  inicializarValidacionesFormulario(); // ✅ NUEVA FUNCIÓN AGREGADA AQUÍ
+}
+
+/* ==========================================
+   ✅ NUEVAS VALIDACIONES EN TIEMPO REAL
+========================================== */
+function inicializarValidacionesFormulario() {
+  // 1. Validar Celular (Solo números, máximo 9)
+  const telInput = document.getElementById('venta-telefono');
+  if (telInput) {
+    telInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 9);
+    });
+  }
+
+  // 2. Validar Nombre (Solo letras y espacios, convertir a MAYÚSCULAS)
+  const nombreInput = document.getElementById('venta-nombre');
+  if (nombreInput) {
+    nombreInput.addEventListener('input', (e) => {
+      // Permite letras (con acentos y ñ) y espacios. Bloquea números y símbolos.
+      e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '').toUpperCase();
+    });
+  }
 }
 
 /* ==========================================
@@ -20,6 +43,7 @@ function inicializarBusquedaDNIAdmin() {
   if (!dniInput) return;
 
   dniInput.addEventListener('input', (e) => {
+    // ✅ Valida DNI: Solo números, máximo 8
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
     const dni = e.target.value;
     const statusBadge = document.getElementById('dni-status-admin');
@@ -121,7 +145,6 @@ function inyectarBotonesImpresion() {
   // Intencionalmente vacío
 }
 
-// ✅ MODIFICADO: Se desactiva la inyección automática para que no duplique el botón en el menú
 function inyectarMenuImprimir() {
   return; // El botón ahora está fijo en el HTML debajo de Revisión Manual
 }
@@ -221,7 +244,6 @@ function mostrarModalComprobante(datos) {
   document.getElementById('comp-departamento').textContent = datos.departamento || '-';
   document.getElementById('comp-sorteo').textContent = datos.sorteo;
   
-  // ✅ NUEVO: Mostrar la fecha del sorteo
   const fechaSorteoEl = document.getElementById('comp-fecha-sorteo');
   if (fechaSorteoEl) fechaSorteoEl.textContent = datos.fechaSorteo || 'Por definir';
 
@@ -231,7 +253,6 @@ function mostrarModalComprobante(datos) {
   lista.innerHTML = '';
   datos.tickets.forEach(t => {
     const li = document.createElement('li');
-    // ✅ SE QUITÓ EL #
     li.innerHTML = `<span class="ticket-num">${t.codigo}</span>`;
     lista.appendChild(li);
   });
@@ -260,7 +281,9 @@ async function emitirTicketPresencial(event) {
   const cantidad = Number(document.getElementById('venta-cantidad').value) || 1;
 
   if (!nombre || !dni) return alert('Completa Nombre y DNI');
-  if (dni.length !== 8) return alert('El DNI debe tener 8 dígitos');
+  if (dni.length !== 8) return alert('El DNI debe tener exactamente 8 dígitos numéricos');
+  // ✅ NUEVA VALIDACIÓN FINAL: Si se ingresó teléfono, debe tener 9 dígitos
+  if (telefono && telefono.length !== 9) return alert('El celular debe tener exactamente 9 dígitos numéricos');
 
   const sorteo = globalData.sorteos?.find(s => s.id === sorteo_id);
   if (!sorteo) return alert('❌ Sorteo no válido o no encontrado.');

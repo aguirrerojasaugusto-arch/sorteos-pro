@@ -65,9 +65,19 @@ body.kino-theme {
    ========================================= */
 
 .main-header {
-  background: transparent;
+  /* ✅ PROPIEDADES PARA MANTENERLO FIJO AL HACER SCROLL */
+  position: sticky;
+  top: 0;
+  z-index: 1000; 
+  
+  /* ✅ EFECTO CRISTAL: Fondo semi-transparente con desenfoque para que no tape el contenido */
+  background: rgba(255, 255, 255, 0.85); 
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  
   border-bottom: 1px solid var(--kino-divider);
   padding: 1rem 2rem;
+  transition: all 0.3s ease;
 }
 
 .header-content {
