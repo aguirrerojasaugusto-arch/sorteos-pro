@@ -19,7 +19,7 @@ router.get('/dashboard', async (req, res) => {
     res.json({
       config: await appRepo.getConfig(),
       sorteos: await appRepo.getAllSorteos(),
-      tickets: await appRepo.getUltimosTickets(100),
+      tickets: await appRepo.getUltimosTickets(999999),
       carrusel: await appRepo.getCarruselImagenes(),
       bolas_logos: await appRepo.getBolasLogos(),
       banners: await appRepo.getBanners(),
